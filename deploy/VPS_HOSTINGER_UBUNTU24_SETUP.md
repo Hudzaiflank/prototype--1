@@ -2,6 +2,12 @@
 
 Dokumen ini adalah satu-satunya runbook yang dibutuhkan untuk memindahkan aplikasi dari Aiven dan Back4App ke Hostinger KVM 2.
 
+> **Status per 2026-12-04:** Pemilik sistem mengonfirmasi production berjalan
+> pada Hostinger KVM 2 dengan Docker/MySQL dan Cloudflare Pages, serta
+> melaporkan provider lama sudah dimatikan. Bukti runtime yang tersedia
+> mendukung arsitektur tersebut. Bagian cutover di bawah adalah prosedur
+> historis; jangan jalankan ulang tanpa rencana perubahan dan backup.
+
 ```text
 Pengguna
   -> Cloudflare DNS
@@ -88,16 +94,14 @@ Aturan berikut berlaku untuk **setiap** `<WAJIB_DIGANTI: ...>` atau `<WAJIB_ISI:
 | `AIVEN_USER` | `avnadmin-example` | Dashboard Aiven -> Service -> Overview -> User |
 | `COMMIT_SHA` | `a1b2c3d4e5f6` | GitHub/Git: SHA commit rilis yang disetujui pemilik proyek |
 | `COMMIT_SHA_RELEASE_SEBELUMNYA` | `9f8e7d6c5b4a` | `git log -n 5 --oneline` dari release yang terakhir sehat |
-| `MYSQL_ROOT_PASSWORD_DARI_PASSWORD_MANAGER` | `CONTOH_JANGAN_PAKAI_ROOT1122AbCd` | Hasil unik pertama `openssl rand -hex 48` |
-| `DB_PASSWORD_DARI_PASSWORD_MANAGER` | `CONTOH_JANGAN_PAKAI_DB9988AbCd` | Hasil unik kedua `openssl rand -hex 48` |
-| `DB_PASSWORD_YANG_SAMA_DI_ATAS` | `CONTOH_JANGAN_PAKAI_DB9988AbCd` | Harus sama persis dengan `DB_PASSWORD` pada `.env` Compose |
-| `JWT_ACCESS_SECRET_DARI_PASSWORD_MANAGER` | `CONTOH_JANGAN_PAKAI_ACCESS7788EfGh` | Hasil unik ketiga `openssl rand -hex 48` |
-| `JWT_REFRESH_SECRET_DARI_PASSWORD_MANAGER` | `CONTOH_JANGAN_PAKAI_REFRESH6677IjKl` | Hasil unik keempat `openssl rand -hex 48` |
-| `EMAIL_SUPER_ADMIN_PRODUCTION` | `superadmin@piscall.com` | Email produksi yang Anda tentukan; hanya dipakai saat seed database baru |
-| `SEED_SUPER_ADMIN_PASSWORD` | `CONTOH_JANGAN_PAKAI_ADMIN4455MnOp` | Hasil unik `openssl rand -hex 24` |
+| `MYSQL_ROOT_PASSWORD_DARI_PASSWORD_MANAGER` | Jangan simpan nilai di dokumen | Gunakan nilai unik dari password manager |
+| `DB_PASSWORD_DARI_PASSWORD_MANAGER` | Jangan simpan nilai di dokumen | Gunakan nilai unik dari password manager |
+| `DB_PASSWORD_YANG_SAMA_DI_ATAS` | Jangan simpan nilai di dokumen | Nilai harus sama dengan `DB_PASSWORD` pada `.env` Compose |
+| `JWT_ACCESS_SECRET_DARI_PASSWORD_MANAGER` | Jangan simpan nilai di dokumen | Gunakan secret unik dari password manager |
+| `JWT_REFRESH_SECRET_DARI_PASSWORD_MANAGER` | Jangan simpan nilai di dokumen | Gunakan secret berbeda dari password manager |
+| `EMAIL_SUPER_ADMIN_PRODUCTION` | Ditentukan saat provisioning | Jangan gunakan seed production |
 | `NAMA_SEKOLAH_PRODUCTION` | `SMA Negeri Contoh` | Nama sekolah production; jangan memakai nama sekolah palsu pada data production |
 | `DOMAIN_SEKOLAH` | `sekolah.piscall.com` | Domain sekolah yang valid atau nilai yang ditentukan pemilik proyek |
-| `SEED_SCHOOL_ADMIN_PASSWORD` | `CONTOH_JANGAN_PAKAI_SCHOOL3344QrSt` | Hasil unik kedua `openssl rand -hex 24` |
 | `TIMESTAMP_BACKUP` | `2026-11-23-0230` | Nama file dari `ls /opt/phillyogo/backups` |
 | `BACKUP_FILENAME` | `phillyogo-2026-11-23-0230.sql` | Nama backup yang sudah diuji sebelum digunakan rollback |
 
@@ -939,28 +943,24 @@ JWT_ACCESS_EXPIRES_IN=2h
 JWT_REFRESH_SECRET=<WAJIB_DIGANTI: JWT_REFRESH_SECRET_DARI_PASSWORD_MANAGER>
 JWT_REFRESH_EXPIRES_IN=30d
 
-FRONTEND_URL=https://<WAJIB_DIGANTI: DOMAIN_FRONTEND>
-FRONTEND_URLS=https://<WAJIB_DIGANTI: DOMAIN_FRONTEND>,https://<WAJIB_DIGANTI: DOMAIN_ROOT>,https://www.<WAJIB_DIGANTI: DOMAIN_ROOT>
+FRONTEND_URL=https://piscall.com
+FRONTEND_URLS=https://piscall.com
 REFRESH_COOKIE_NAME=phillyogo_refresh
 RETENTION_DAYS=30
 
-SEED_SUPER_ADMIN_EMAIL=<WAJIB_DIGANTI: EMAIL_SUPER_ADMIN_PRODUCTION>
-SEED_SUPER_ADMIN_PASSWORD=<WAJIB_DIGANTI: SEED_SUPER_ADMIN_PASSWORD>
-SEED_SCHOOL_NAME=<WAJIB_DIGANTI: NAMA_SEKOLAH_PRODUCTION>
-SEED_SCHOOL_DOMAIN=<WAJIB_DIGANTI: DOMAIN_SEKOLAH>
-SEED_SCHOOL_ADMIN_PASSWORD=<WAJIB_DIGANTI: SEED_SCHOOL_ADMIN_PASSWORD>
 ```
+
+Jangan konfigurasi variabel `SEED_*` pada environment production.
+Script seed menolak berjalan saat `NODE_ENV=production`.
 
 Contoh actual untuk menghubungkan nilai antara password manager dan file:
 
 ```dotenv
-DB_PASSWORD=CONTOH_JANGAN_PAKAI_DB9988AbCd
-JWT_ACCESS_SECRET=CONTOH_JANGAN_PAKAI_ACCESS7788EfGh
-JWT_REFRESH_SECRET=CONTOH_JANGAN_PAKAI_REFRESH6677IjKl
-FRONTEND_URL=https://app.piscall.com
-FRONTEND_URLS=https://app.piscall.com,https://piscall.com,https://www.piscall.com
-SEED_SUPER_ADMIN_PASSWORD=CONTOH_JANGAN_PAKAI_ADMIN4455MnOp
-SEED_SCHOOL_ADMIN_PASSWORD=CONTOH_JANGAN_PAKAI_SCHOOL3344QrSt
+DB_PASSWORD=<nilai unik dari password manager>
+JWT_ACCESS_SECRET=<secret unik dari password manager>
+JWT_REFRESH_SECRET=<secret unik berbeda dari password manager>
+FRONTEND_URL=https://piscall.com
+FRONTEND_URLS=https://piscall.com
 ```
 
 Pemakaian:
@@ -1450,13 +1450,8 @@ SHOW TABLES;
 EXIT;
 ```
 
-Untuk migration Aiven, tidak menjalankan `npm run db:seed`.
-
-Seed hanya untuk database kosong/baru:
-
-```bash
-docker compose --env-file /opt/phillyogo/.env run --rm backend npm run db:seed
-```
+Jangan jalankan `npm run db:seed` atau konfigurasi `SEED_*` pada
+production. Script seed menolak berjalan saat `NODE_ENV=production`.
 
 ## 13. Jalankan backend
 
@@ -1655,8 +1650,8 @@ sudo nano /etc/phillyogo/backend.env
 Pastikan URL frontend aktual:
 
 ```dotenv
-FRONTEND_URL=https://<WAJIB_DIGANTI: DOMAIN_FRONTEND>
-FRONTEND_URLS=https://<WAJIB_DIGANTI: DOMAIN_FRONTEND>,https://<WAJIB_DIGANTI: DOMAIN_ROOT>,https://www.<WAJIB_DIGANTI: DOMAIN_ROOT>
+FRONTEND_URL=https://piscall.com
+FRONTEND_URLS=https://piscall.com
 ```
 
 Restart backend:

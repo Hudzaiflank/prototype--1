@@ -1,6 +1,6 @@
-import crypto from "node:crypto";
 import { AppError } from "../utils/errors.js";
 import { hashPassword } from "../utils/password.js";
+import { generateTemporaryPassword } from "../utils/temporaryPassword.js";
 import {
   createSchoolWithAdmin,
   findSchoolDetail,
@@ -17,11 +17,9 @@ const slugify = (value) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-const temporaryPassword = () => `School@${crypto.randomInt(100000, 999999)}`;
-
 export async function createSchool({ name, level, actorUserId }) {
   const slug = slugify(name);
-  const password = temporaryPassword();
+  const password = generateTemporaryPassword();
   const school = await createSchoolWithAdmin({
     school: { name, level, slug },
     admin: {
@@ -73,7 +71,7 @@ export async function removeSchool(id) {
 }
 
 export async function resetAdminPassword(schoolId, actorUserId) {
-  const password = temporaryPassword();
+  const password = generateTemporaryPassword();
   const admin = await resetUserPassword({
     userId: null,
     role: "ADMIN",

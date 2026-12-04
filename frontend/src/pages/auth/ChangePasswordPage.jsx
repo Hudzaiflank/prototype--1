@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authApi } from "../../services/api/authApi";
+import { useAuthContext } from "../../hooks/useAuthContext";
 
 export function ChangePasswordPage() {
   const navigate = useNavigate();
+  const { logout } = useAuthContext();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -14,10 +15,13 @@ export function ChangePasswordPage() {
     event.preventDefault();
     setSaving(true);
     setError("");
-    setMessage("");
     try {
       await authApi.changePassword({ currentPassword, newPassword });
-      setMessage("Password berhasil diganti. Silakan masuk lagi.");
+      await logout();
+      navigate("/login", {
+        replace: true,
+        state: { message: "Password berhasil diganti. Silakan masuk lagi." },
+      });
       setCurrentPassword("");
       setNewPassword("");
     } catch (requestError) {
@@ -37,10 +41,8 @@ export function ChangePasswordPage() {
         <label className="block text-sm font-medium">Password saat ini<input className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-3" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></label>
         <label className="block text-sm font-medium">Password baru<input className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-3" type="password" minLength="8" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required /></label>
         {error ? <p className="text-sm text-rose-300">{error}</p> : null}
-        {message ? <p className="text-sm text-emerald-300">{message}</p> : null}
         <button className="rounded-lg bg-amber-300 px-4 py-3 font-bold text-slate-950 disabled:opacity-60" type="submit" disabled={saving}>{saving ? "Menyimpan..." : "Simpan password"}</button>
       </form>
-      {message ? <button className="text-sm text-amber-200" type="button" onClick={() => navigate("/login")}>Kembali ke login</button> : null}
     </section>
   );
 }

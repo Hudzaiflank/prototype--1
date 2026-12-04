@@ -21,7 +21,7 @@ router.get("/me", requireAuth, me);
 router.patch(
   "/password",
   requireAuth,
-  allowRoles(ROLES.ADMIN, ROLES.TEACHER),
+  allowRoles(ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.TEACHER),
   validate(passwordSchema),
   changePassword,
 );

@@ -6,9 +6,12 @@ export function ProtectedRoute() {
   const { user, isLoading } = useAuthContext();
   const location = useLocation();
   if (isLoading) return <PageSkeleton />;
-  return user ? (
-    <Outlet />
-  ) : (
-    <Navigate to="/login" state={{ from: location }} replace />
-  );
+  if (!user)
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  if (
+    user.mustChangePassword &&
+    location.pathname !== "/change-password"
+  )
+    return <Navigate to="/change-password" replace />;
+  return <Outlet />;
 }

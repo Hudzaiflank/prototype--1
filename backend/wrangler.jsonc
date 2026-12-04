@@ -1,4 +1,5 @@
 {
+  // Legacy Worker deployment config; production currently runs on Hostinger.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "phillyogo-api",
   "main": "worker/index.js",
@@ -32,6 +33,6 @@
   ],
   "vars": {
     "NODE_ENV": "production",
-    "FRONTEND_URLS": "https://prototype--1.pages.dev,https://piscall.com,https://www.piscall.com"
+    "FRONTEND_URLS": "https://piscall.com"
   }
 }

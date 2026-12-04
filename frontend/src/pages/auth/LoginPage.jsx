@@ -15,7 +15,16 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isLoading && user) {
-    return <Navigate to={getRoleHome(user.role)} replace />;
+    return (
+      <Navigate
+        to={
+          user.mustChangePassword
+            ? "/change-password"
+            : getRoleHome(user.role)
+        }
+        replace
+      />
+    );
   }
   if (isLoading) return <FullPageLoading label="Memeriksa sesi..." />;
 
@@ -26,7 +35,9 @@ export function LoginPage() {
     try {
       const session = await login({ email, password });
       navigate(
-        location.state?.from?.pathname ?? getRoleHome(session.user.role),
+        session.user.mustChangePassword
+          ? "/change-password"
+          : location.state?.from?.pathname ?? getRoleHome(session.user.role),
         {
           replace: true,
         },
@@ -58,6 +69,9 @@ export function LoginPage() {
             Gunakan akun Super Admin, Admin, atau Guru.
           </p>
         </div>
+        {location.state?.message ? (
+          <p className="text-sm text-emerald-300">{location.state.message}</p>
+        ) : null}
         <label className="block text-sm font-medium">
           Email
           <input

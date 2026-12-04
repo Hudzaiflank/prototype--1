@@ -8,16 +8,16 @@
 
 ## Document Control
 
-| Item | Detail |
-|---|---|
-| Document ID | MND-TA-2026-10-07-01 |
-| Version | 1.0 |
-| Tanggal | 7 Oktober 2026 |
-| Sumber Data | `Piscall.pdf` — Request Logs |
-| Jumlah Halaman Sumber | 23 halaman |
-| Jumlah Request Terstruktur | 500 request |
-| Periode Log | Berdasarkan timestamp yang tercatat pada request log |
-| Jenis Assessment | Technical Assessment + Executive Report |
+| Item                       | Detail                                               |
+| -------------------------- | ---------------------------------------------------- |
+| Document ID                | MND-TA-2026-10-07-01                                 |
+| Version                    | 1.0                                                  |
+| Tanggal                    | 7 Oktober 2026                                       |
+| Sumber Data                | `Piscall.pdf` — Request Logs                         |
+| Jumlah Halaman Sumber      | 23 halaman                                           |
+| Jumlah Request Terstruktur | 500 request                                          |
+| Periode Log                | Berdasarkan timestamp yang tercatat pada request log |
+| Jenis Assessment           | Technical Assessment + Executive Report              |
 
 ---
 
@@ -132,16 +132,16 @@ User-Agent
 
 Interpretasi status dilakukan secara kontekstual.
 
-| Status | Treatment |
-|---|---|
-| 200 | Successful response |
-| 201 | Resource successfully created |
-| 304 | Cache-valid response, bukan failure |
-| 401 | Authentication/session issue yang perlu ditelusuri |
-| 404 | Resource tidak ditemukan / lifecycle issue |
-| 409 | Conflict/state constraint |
-| 429 | Rate limiting / request throttling |
-| 5xx | Server-side failure |
+| Status | Treatment                                          |
+| ------ | -------------------------------------------------- |
+| 200    | Successful response                                |
+| 201    | Resource successfully created                      |
+| 304    | Cache-valid response, bukan failure                |
+| 401    | Authentication/session issue yang perlu ditelusuri |
+| 404    | Resource tidak ditemukan / lifecycle issue         |
+| 409    | Conflict/state constraint                          |
+| 429    | Rate limiting / request throttling                 |
+| 5xx    | Server-side failure                                |
 
 HTTP 409 dan 429 **tidak langsung dianggap sebagai backend crash**. Keduanya dianalisis berdasarkan pola request dan konteks user journey.
 
@@ -149,20 +149,20 @@ HTTP 409 dan 429 **tidak langsung dianggap sebagai backend crash**. Keduanya dia
 
 # 3. Dataset Overview
 
-| Metric | Result |
-|---|---:|
-| Total request | 500 |
-| Status 200 | 250 |
-| Status 201 | 99 |
-| Status 304 | 76 |
-| Status 401 | 1 |
-| Status 404 | 7 |
-| Status 409 | 56 |
-| Status 429 | 11 |
-| Status 5xx | 0 |
+| Metric             |                  Result |
+| ------------------ | ----------------------: |
+| Total request      |                     500 |
+| Status 200         |                     250 |
+| Status 201         |                      99 |
+| Status 304         |                      76 |
+| Status 401         |                       1 |
+| Status 404         |                       7 |
+| Status 409         |                      56 |
+| Status 429         |                      11 |
+| Status 5xx         |                       0 |
 | Unique IP tercatat | Berdasarkan request log |
-| Peak burst | 9 request/detik |
-| Peak per menit | Berdasarkan request log |
+| Peak burst         |         9 request/detik |
+| Peak per menit     | Berdasarkan request log |
 
 > **Catatan:** Status 429 pada keseluruhan dataset dapat berbeda jika source log memiliki baris yang tidak dapat direkonstruksi secara penuh dari parser. Analisis Session 100 menggunakan evidence endpoint-level yang terlihat pada log.
 
@@ -197,15 +197,15 @@ Application layer terlihat stabil dari sisi server error, tetapi reliability pad
 
 ## 5.1 Session Comparison
 
-| Metric | Session 100 | Session 101 |
-|---|---:|---:|
-| Participant creation | 67 × 201 + 97 × 429 | 28 × 201 |
-| Problem creation | 25 × 201 + 40 × 409 + 2 × 429 | 28 × 201 |
-| Start | 16 × 409 | 200 |
-| Finish | Tidak berhasil pada log yang dianalisis | 200 |
-| Room Join | Sebagian 404 | Mayoritas 200 |
-| Realtime State | Terlihat | 200 |
-| Overall | Tidak konsisten | Berhasil |
+| Metric               |                             Session 100 |   Session 101 |
+| -------------------- | --------------------------------------: | ------------: |
+| Participant creation |                     67 × 201 + 97 × 429 |      28 × 201 |
+| Problem creation     |           25 × 201 + 40 × 409 + 2 × 429 |      28 × 201 |
+| Start                |                                16 × 409 |           200 |
+| Finish               | Tidak berhasil pada log yang dianalisis |           200 |
+| Room Join            |                            Sebagian 404 | Mayoritas 200 |
+| Realtime State       |                                Terlihat |           200 |
+| Overall              |                         Tidak konsisten |      Berhasil |
 
 ---
 
@@ -304,13 +304,13 @@ Namun, satu session sukses tidak cukup untuk menyatakan sistem sudah scalable.
 
 ## 6.1 Overall Latency
 
-| Metric | Result |
-|---|---:|
-| Mean | ~47 ms |
-| Median | 25 ms |
-| P90 | ~25 ms |
-| P95 | 25 ms |
-| P99 | 53 ms |
+| Metric  |   Result |
+| ------- | -------: |
+| Mean    |   ~47 ms |
+| Median  |    25 ms |
+| P90     |   ~25 ms |
+| P95     |    25 ms |
+| P99     |    53 ms |
 | Maximum | 1.044 ms |
 
 Mayoritas endpoint gameplay memiliki response time rendah.
@@ -324,10 +324,10 @@ Endpoint login menjadi outlier dibandingkan sebagian besar endpoint lainnya.
 Request login yang terlihat:
 
 | Request | Duration |
-|---|---:|
-| Login | 553 ms |
-| Login | 586 ms |
-| Login | 1.044 ms |
+| ------- | -------: |
+| Login   |   553 ms |
+| Login   |   586 ms |
+| Login   | 1.044 ms |
 
 Hal ini menunjukkan authentication path membutuhkan waktu lebih tinggi dibandingkan mayoritas gameplay endpoint.
 
@@ -646,12 +646,12 @@ Namun, ini **bukan formal compatibility certification**.
 Recommended test matrix:
 
 | Platform | Browser | Priority |
-|---|---|---|
-| Android | Chrome | Critical |
-| iPhone | Safari | Critical |
-| Windows | Chrome | High |
-| Windows | Edge | Medium |
-| ChromeOS | Chrome | High |
+| -------- | ------- | -------- |
+| Android  | Chrome  | Critical |
+| iPhone   | Safari  | Critical |
+| Windows  | Chrome  | High     |
+| Windows  | Edge    | Medium   |
+| ChromeOS | Chrome  | High     |
 
 Test harus mencakup:
 
@@ -743,16 +743,16 @@ Sistem sudah memiliki bukti bahwa core flow dapat berjalan, tetapi belum memilik
 
 # 18. Analysis 12 — User Journey
 
-| Stage | Endpoint | Observation | Assessment |
-|---|---|---|---|
-| Login | `/auth/login` | 200 | Berhasil |
-| Create Session | `/classes/.../game-sessions` | 201 | Berhasil |
-| Join Room | `/public/rooms/join` | Mayoritas 200, sebagian 404 | Perlu lifecycle validation |
-| Participant | `/participants` | 201 / 429 | Burst issue |
-| Problem | `/problems` | 201 / 409 / 429 | Conflict issue |
-| Start | `/game-sessions/{id}/start` | 200 / 409 | Critical inconsistency |
-| State | `/state` | 200 | Responsif |
-| Finish | `/finish` | 200 | Berhasil pada Session 101 |
+| Stage          | Endpoint                     | Observation                 | Assessment                 |
+| -------------- | ---------------------------- | --------------------------- | -------------------------- |
+| Login          | `/auth/login`                | 200                         | Berhasil                   |
+| Create Session | `/classes/.../game-sessions` | 201                         | Berhasil                   |
+| Join Room      | `/public/rooms/join`         | Mayoritas 200, sebagian 404 | Perlu lifecycle validation |
+| Participant    | `/participants`              | 201 / 429                   | Burst issue                |
+| Problem        | `/problems`                  | 201 / 409 / 429             | Conflict issue             |
+| Start          | `/game-sessions/{id}/start`  | 200 / 409                   | Critical inconsistency     |
+| State          | `/state`                     | 200                         | Responsif                  |
+| Finish         | `/finish`                    | 200                         | Berhasil pada Session 101  |
 
 ---
 
@@ -851,30 +851,30 @@ Namun:
 
 ## Technical Readiness Matrix
 
-| Area | Status | Evidence |
-|---|---|---|
-| Application responsiveness | GOOD | P95 sekitar 25 ms |
-| Multiplayer flow | PARTIAL / PROVEN IN ONE SCENARIO | Session 101 berhasil |
-| Burst onboarding | NEEDS IMPROVEMENT | 97×429 participant |
-| State transition | NEEDS IMPROVEMENT | 16×409 start |
-| 5xx stability | POSITIVE | Tidak terlihat 5xx |
-| Scalability | NOT YET PROVEN | Tidak ada load test |
-| Security | NOT YET PROVEN | Belum ada security assessment |
-| Cross-platform | POSITIVE | Android, ChromeOS, Windows, iPhone |
+| Area                       | Status                           | Evidence                           |
+| -------------------------- | -------------------------------- | ---------------------------------- |
+| Application responsiveness | GOOD                             | P95 sekitar 25 ms                  |
+| Multiplayer flow           | PARTIAL / PROVEN IN ONE SCENARIO | Session 101 berhasil               |
+| Burst onboarding           | NEEDS IMPROVEMENT                | 97×429 participant                 |
+| State transition           | NEEDS IMPROVEMENT                | 16×409 start                       |
+| 5xx stability              | POSITIVE                         | Tidak terlihat 5xx                 |
+| Scalability                | NOT YET PROVEN                   | Tidak ada load test                |
+| Security                   | NOT YET PROVEN                   | Belum ada security assessment      |
+| Cross-platform             | POSITIVE                         | Android, ChromeOS, Windows, iPhone |
 
 ---
 
 # 21. Key Findings & Risk Register
 
-| ID | Severity | Evidence | Impact | Recommended Action |
-|---|---|---|---|---|
-| R-01 | HIGH | 97×429 participant | Student dapat gagal onboarding | Audit rate limiter |
-| R-02 | HIGH | 16×409 start | Game tidak dapat dimulai | Audit state machine |
-| R-03 | HIGH | 40×409 problem | Problem submission tidak konsisten | Audit idempotency/concurrency |
-| R-04 | MEDIUM | 7×404 join | Sebagian siswa gagal masuk | Audit room lifecycle |
-| R-05 | MEDIUM | Login hingga 1.044 ms | Authentication lebih lambat | Profile authentication |
-| R-06 | MEDIUM | Capacity belum terbukti | Risiko saat rollout | Dedicated load test |
-| R-07 | MEDIUM | Security belum tervalidasi | Security risk belum terukur | Security assessment |
+| ID   | Severity | Evidence                   | Impact                             | Recommended Action            |
+| ---- | -------- | -------------------------- | ---------------------------------- | ----------------------------- |
+| R-01 | HIGH     | 97×429 participant         | Student dapat gagal onboarding     | Audit rate limiter            |
+| R-02 | HIGH     | 16×409 start               | Game tidak dapat dimulai           | Audit state machine           |
+| R-03 | HIGH     | 40×409 problem             | Problem submission tidak konsisten | Audit idempotency/concurrency |
+| R-04 | MEDIUM   | 7×404 join                 | Sebagian siswa gagal masuk         | Audit room lifecycle          |
+| R-05 | MEDIUM   | Login hingga 1.044 ms      | Authentication lebih lambat        | Profile authentication        |
+| R-06 | MEDIUM   | Capacity belum terbukti    | Risiko saat rollout                | Dedicated load test           |
+| R-07 | MEDIUM   | Security belum tervalidasi | Security risk belum terukur        | Security assessment           |
 
 ---
 
@@ -1009,15 +1009,15 @@ Setelah reliability selesai:
 
 # 25. Recommended Test Gate Before School Deployment
 
-| Gate | Minimum Evidence | Decision |
-|---|---|---|
-| Functional | Repeated end-to-end success | Pass / Fail |
-| Concurrency | Target student load test | Pass / Fail |
-| Rate Limit | Shared IP/NAT test | Pass / Fail |
-| Reliability | Repeated sessions | Pass / Fail |
-| Recovery | Refresh/reconnect/retry | Pass / Fail |
-| Security | AuthN/AuthZ/IDOR review | Pass / Fail |
-| Monitoring | End-to-end tracing | Pass / Fail |
+| Gate        | Minimum Evidence            | Decision    |
+| ----------- | --------------------------- | ----------- |
+| Functional  | Repeated end-to-end success | Pass / Fail |
+| Concurrency | Target student load test    | Pass / Fail |
+| Rate Limit  | Shared IP/NAT test          | Pass / Fail |
+| Reliability | Repeated sessions           | Pass / Fail |
+| Recovery    | Refresh/reconnect/retry     | Pass / Fail |
+| Security    | AuthN/AuthZ/IDOR review     | Pass / Fail |
+| Monitoring  | End-to-end tracing          | Pass / Fail |
 
 ---
 
@@ -1091,12 +1091,12 @@ Setelah seluruh gate tersebut terpenuhi, Piscall dapat dinilai kembali untuk dep
 
 # Appendix A — Evidence Classification
 
-| Classification | Meaning |
-|---|---|
-| **Observed** | Langsung terlihat atau dapat dihitung dari request log |
-| **Highly Likely** | Pattern sangat kuat mengarah pada interpretasi tertentu, tetapi belum ada bukti server-side |
-| **Possible** | Salah satu dari beberapa kemungkinan penyebab |
-| **Not Determinable** | Evidence pada request log tidak cukup untuk menentukan root cause |
+| Classification       | Meaning                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| **Observed**         | Langsung terlihat atau dapat dihitung dari request log                                      |
+| **Highly Likely**    | Pattern sangat kuat mengarah pada interpretasi tertentu, tetapi belum ada bukti server-side |
+| **Possible**         | Salah satu dari beberapa kemungkinan penyebab                                               |
+| **Not Determinable** | Evidence pada request log tidak cukup untuk menentukan root cause                           |
 
 ---
 

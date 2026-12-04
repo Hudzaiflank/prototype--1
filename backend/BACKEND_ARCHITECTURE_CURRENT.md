@@ -44,7 +44,7 @@ flowchart LR
 | File import         | Multer in-memory upload dan XLSX parser untuk workbook Excel.                                                   |
 | Utilities           | UUID, dotenv.                                                                                                   |
 | Testing             | Node built-in test runner, Supertest, Socket.IO client.                                                         |
-| Deployment saat ini | Node + MySQL lokal; opsional Cloudflare Quick Tunnel; frontend dapat di-host terpisah seperti Cloudflare Pages. |
+| Deployment saat ini | Frontend React/Vite di Cloudflare Pages (`piscall.com`); backend Node.js/Express/Socket.IO dan MySQL 8.4 pada Hostinger KVM 2 menggunakan Docker Compose; Nginx menjadi reverse proxy. Status dikonfirmasi dari bukti production pada 2026-12-04. |
 
 Dependency utama berada di `backend/package.json`. Backend tidak memakai ORM; query dan transaksi ditulis pada repository/service dengan `mysql2`.
 
@@ -123,10 +123,14 @@ Environment dibaca dan divalidasi oleh `src/config/env.js`:
 | `DB_CONNECTION_LIMIT`                                                  | Ukuran pool.                       |
 | `JWT_ACCESS_SECRET`, `JWT_ACCESS_EXPIRES_IN`                           | Access JWT.                        |
 | `JWT_REFRESH_SECRET`, `JWT_REFRESH_EXPIRES_IN`                         | Refresh JWT.                       |
-| `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`                  | Seed super admin.                  |
-| `SEED_SCHOOL_NAME`, `SEED_SCHOOL_DOMAIN`, `SEED_SCHOOL_ADMIN_PASSWORD` | Seed sekolah dan admin.            |
+| `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`                  | Seed super admin (development only). |
+| `SEED_SCHOOL_NAME`, `SEED_SCHOOL_DOMAIN`, `SEED_SCHOOL_ADMIN_PASSWORD` | Seed sekolah dan admin (development only). |
 
 `.env.example` juga mendeklarasikan `ROOM_SESSION_TTL_HOURS`, tetapi implementasi room saat ini memakai expiry hardcoded 24 jam di `controllers/room.controller.js`. Jangan menganggap variable tersebut configurable sampai kode diubah.
+
+Seed membutuhkan password eksplisit dan tidak boleh dijalankan saat
+`NODE_ENV=production`; akun production harus dibuat melalui prosedur
+administrasi yang disetujui, bukan akun seed default.
 
 ## 6. Authentication dan Authorization
 
@@ -373,6 +377,11 @@ npm run db:seed
 npm run dev
 ```
 
+Langkah seed hanya untuk development/non-production. Isi semua variabel
+`SEED_*` dengan data sintetis dan password unik sebelum menjalankan
+perintah; seed akan berhenti jika konfigurasi wajib kosong atau
+`NODE_ENV=production`.
+
 Operational commands:
 
 ```powershell
@@ -402,32 +411,39 @@ npm run test:api:socket
 
 Saat mengubah lifecycle game, minimal jalankan test matching, state transition, public sanitization, dan socket contract. Saat mengubah migration, jalankan migration pada database disposable dan cek seluruh foreign key/index.
 
-## 14. Deployment Saat Ini
+## 14. Deployment Production Saat Ini
 
-Deployment yang terdokumentasi adalah:
+Status production dikonfirmasi pada 2026-12-04:
 
 ```text
-Frontend / user internet
-        |
-Cloudflare Quick Tunnel (optional)
-        |
-Node.js backend + Socket.IO di laptop/server
-        |
-MySQL lokal
+Browser
+  -> Cloudflare Pages: piscall.com
+  -> Cloudflare proxy: api.piscall.com
+  -> Nginx pada Hostinger KVM 2
+  -> Docker backend (127.0.0.1:3000)
+  -> MySQL 8.4 pada private Docker network
 ```
 
-Langkah dasar:
+Bukti runtime yang diberikan menunjukkan backend dan MySQL healthy pada
+network Docker yang sama, port backend hanya dipetakan ke loopback, dan
+port MySQL tidak dipublikasikan ke host. Nginx mendengarkan pada port
+80/443; SSH mendengarkan pada port 22. Aturan firewall mengizinkan
+inbound pada 22/80/443 dan menolak inbound lain secara default.
 
-1. Isi `.env` dengan DB, JWT secret, CORS origins, dan seed values.
-2. Pastikan MySQL berjalan.
-3. Jalankan `npm run db:migrate`.
-4. Seed hanya pada database baru dengan `npm run db:seed`.
-5. Jalankan `npm start`.
-6. Cek `GET http://localhost:3000/health`.
-7. Untuk demo internet, jalankan `cloudflared tunnel --url http://localhost:3000`.
-8. Set frontend `VITE_API_URL` ke `/api/v1` dan `VITE_SOCKET_URL` ke backend host.
+Detail konfigurasi Hostinger yang tidak ada di repository dirujuk pada
+`deploy/VPS_HOSTINGER_UBUNTU24_SETUP.md`. Versi OS, routing Nginx aktual,
+dan status firewall/provider di luar UFW tetap perlu diverifikasi pada
+host/dashboard. Backup database berada di Hostinger KVM 2 yang sama
+berdasarkan konfirmasi pemilik sistem.
 
-Quick Tunnel cocok untuk development/demo, bukan deployment produksi permanen. Laptop, MySQL, backend, dan tunnel harus tetap aktif. Jangan commit `.env`, password, atau JWT secret.
+Workspace development menggunakan `backend/.env` dengan `NODE_ENV=development`
+dan database lokal `phillyogo_dev`. Frontend development memakai
+`frontend/.env.development.local` dan localhost; build production lokal
+memakai `frontend/.env.production.local` dan `api.piscall.com`. File
+`frontend/.env` yang tracked tidak diubah. Data production tidak boleh
+disalin ke development; gunakan data sintetis. MySQL lokal sekarang
+menerima koneksi di `localhost:3306`, tetapi schema development belum
+dimigrasikan atau di-seed.
 
 ## 15. Known Gaps dan Risiko Implementasi
 

@@ -576,7 +576,7 @@ Admin Email:
 admin.sman4bandung@phillyogo.id
 
 Password:
-SMA4@2026
+[REDACTED]
 ```
 
 Setelah success, credential ditampilkan satu kali dengan clear warning.
@@ -608,7 +608,7 @@ Reset Admin Password
 Confirmation modal:
 
 ```text
-Reset password admin?
+Reset ? generate a unique temporary password; require a change at first login
 ```
 
 Warning:
@@ -759,11 +759,9 @@ System generates:
 guru.nama@sman4bandung.co.id
 ```
 
-Default password:
+Temporary password policy:
 
-```text
-Guru@123
-```
+A unique high-entropy temporary password is generated for each account and must be changed before using protected features.
 
 Teacher cannot register.
 
@@ -798,7 +796,7 @@ A teacher may also be assigned to multiple classes if allowed by business rules.
 Admin:
 
 ```text
-Reset → Guru@123
+Reset → unique generated temporary password
 ```
 
 Admin may reset teacher password.
@@ -1647,7 +1645,7 @@ Example:
 │ admin.sman4bandung@phillyogo.id │
 │                                 │
 │ Password                        │
-│ SMA4@2026                       │
+│ [REDACTED]                       │
 │                                 │
 │ [ Salin ]                       │
 └─────────────────────────────────┘

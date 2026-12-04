@@ -192,7 +192,7 @@ Password digenerate ketika sekolah dibuat.
 Contoh:
 
 ```text
-SMA4@2026
+[REDACTED]
 ```
 
 Password plaintext hanya boleh ditampilkan pada creation/reset workflow dan tidak disimpan plaintext di database.
@@ -213,11 +213,9 @@ Contoh:
 guru.nama@sman4bandung.co.id
 ```
 
-Default password:
+Temporary password policy:
 
-```text
-Guru@123
-```
+A unique high-entropy temporary password is generated for each account and must be changed before using protected features.
 
 Password disimpan dalam bentuk hash.
 

@@ -2,6 +2,11 @@
 
 Panduan ini menjalankan backend di Cloudflare Workers, menyimpan data di TiDB Cloud yang sudah dibuat, dan menyajikan frontend melalui Cloudflare Pages.
 
+> **Status per 2026-12-04:** Worker/Hyperdrive/TiDB adalah opsi terdahulu,
+> bukan production aktif. Pemilik sistem melaporkan layanan lama sudah
+> dimatikan. Production saat ini menggunakan Hostinger KVM 2 dan Cloudflare
+> Pages; gunakan `VPS_HOSTINGER_UBUNTU24_SETUP.md`.
+
 ```text
 Browser -> Cloudflare Pages -> Cloudflare Worker -> Hyperdrive -> TiDB Cloud
                          \-> WebSocket -> Durable Objects
@@ -47,13 +52,11 @@ TiDB dan database `phillyogo` yang sudah dibuat tetap dipakai. Hyperdrive hanya 
    npm run db:migrate
    ```
 
-6. Jika database masih baru dan belum memiliki akun awal, isi variabel `SEED_*` di `.env`, lalu jalankan seed satu kali:
-
-   ```powershell
-   npm run db:seed
-   ```
-
-   Jangan jalankan seed berulang kali tanpa memeriksa dampaknya pada data yang sudah ada. Migrasi menggunakan koneksi database langsung; jangan mengarahkannya ke Hyperdrive.
+6. Jangan set variabel `SEED_*` atau menjalankan seed di production.
+   Script seed menolak berjalan saat `NODE_ENV=production`; akun awal
+   harus diprovisikan melalui proses operasional yang disetujui.
+   Migrasi menggunakan koneksi database langsung; jangan mengarahkannya ke
+   Hyperdrive.
 
 ## 3. Buat Hyperdrive ke TiDB
 

@@ -245,23 +245,100 @@ production telah diverifikasi pascarelease.
 
 ## 3. Source Code, Secrets, dan Configuration Security
 
--   [ ] Tidak ada password, API key, token, private key, sertifikat
-    privat, atau secret di source code.
--   [ ] Tidak ada secret yang terekspos melalui repository, riwayat
-    commit, artefak build, source map, atau bundle frontend.
--   [ ] Secret production disimpan dan dikelola secara aman.
--   [ ] Secret memiliki pembatasan akses sesuai kebutuhan.
--   [ ] Secret yang bocor, kedaluwarsa, atau tidak lagi diperlukan tidak
-    tetap aktif.
--   [ ] Konfigurasi debug dan development tidak aktif pada production.
--   [ ] Stack trace, pesan error internal, dan detail konfigurasi
-    sensitif tidak terekspos kepada pengguna.
--   [ ] CORS, trusted origins, allowed hosts, dan konfigurasi
+-   [ ] **FAIL** Tidak ada password, API key, token, private key,
+    sertifikat privat, atau secret di source code.
+-   [ ] **FAIL** Tidak ada secret yang terekspos melalui repository,
+    riwayat commit, artefak build, source map, atau bundle frontend.
+-   [x] **PASS** Secret production disimpan dan dikelola secara aman.
+-   [x] **PASS** Secret memiliki pembatasan akses sesuai kebutuhan.
+-   [ ] **FAIL** Secret yang bocor, kedaluwarsa, atau tidak lagi
+    diperlukan tidak tetap aktif.
+-   [x] **PASS** Konfigurasi debug dan development tidak aktif pada
+    production.
+-   [x] **PASS** Stack trace, pesan error internal, dan detail
+    konfigurasi sensitif tidak terekspos kepada pengguna.
+-   [ ] **FAIL** CORS, trusted origins, allowed hosts, dan konfigurasi
     environment tidak terlalu permisif.
--   [ ] Default credential, akun bawaan, dan konfigurasi contoh tidak
-    aktif di production.
--   [ ] Tidak ada endpoint, fitur, atau kode administratif tersembunyi
-    yang tidak memiliki kontrol akses memadai.
+-   [ ] **FAIL** Default credential, akun bawaan, dan konfigurasi
+    contoh tidak aktif di production.
+-   [x] **PASS** Tidak ada endpoint, fitur, atau kode administratif
+    tersembunyi yang tidak memiliki kontrol akses memadai.
+
+### Bukti dan catatan pemeriksaan Bagian 3 (2026-12-04)
+
+-   Source backend memakai satu password statis yang sama untuk membuat,
+    mereset, dan mengimpor akun guru. Nilainya tidak dicantumkan di
+    checklist. Mekanisme wajib ganti password saat login pertama tidak
+    ditemukan; perlakukan kredensial tersebut sebagai terekspos.
+-   Temuan password statis juga membuat pemeriksaan source/repository
+    gagal. Tidak ditemukan source map lokal; URL source map production
+    yang diperiksa mengembalikan halaman aplikasi, bukan file map.
+-   File environment production yang diperiksa berizin `600` dan
+    dimiliki `root:root`. Variabel password seed masih dikonfigurasi di
+    production, meskipun script seed menolak berjalan saat
+    `NODE_ENV=production`. Status akun seed yang mungkin sudah ada belum
+    diverifikasi.
+-   Tidak ditemukan konfigurasi debug aktif di production. Error 5xx
+    mengembalikan pesan generik; detail validasi yang diperiksa hanya
+    berisi nomor baris dan pesan validasi, sedangkan stack dicatat di
+    log server. Log request menyimpan URL lengkap termasuk query string;
+    pencarian source tidak menemukan pemakaian password/token melalui
+    query saat audit.
+-   CORS tidak menggunakan wildcard, tetapi konfigurasi default selalu
+    mengizinkan `http://localhost:5173` dan CORS mengizinkan credentials.
+-   Route administratif yang diperiksa memakai autentikasi dan
+    pembatasan role. Route tanpa autentikasi yang ditemukan merupakan
+    alur publik siswa/peserta, bukan route administratif.
+-   `.env` frontend hanya mendefinisikan URL API dan Socket.IO; tidak
+    ditemukan nama variabel frontend yang menunjukkan secret.
+
+**Status production Bagian 3: 5 PASS, 5 FAIL.** Bagian ini belum lulus.
+Catatan di atas merekam kondisi saat audit 2026-12-04; perubahan workspace
+berikut belum dideploy dan tidak mengubah status production.
+
+### Pembaruan remediasi workspace (belum production)
+
+- Implementasi lokal mengganti password statis guru pada create, reset,
+  dan import dengan password sementara acak per akun. Login pertama
+  mewajibkan pergantian password; akses API terlindungi dan Socket.IO
+  dibatasi sampai password diganti.
+- Migration `002_user_password_change_required.sql` menambahkan flag
+  pergantian password dengan default `0`, sehingga akun lama belum
+  otomatis dikunci atau dirotasi. Password lama yang pernah dibagikan
+  tetap harus direset secara terkontrol; status akun seed production
+  juga perlu diverifikasi.
+- Konfigurasi lokal menolak origin localhost di production, request/error
+  log tidak lagi mencatat query string, dan seed menolak
+  `NODE_ENV=production`. Panduan deployment dan Render blueprint sudah
+  dibersihkan dari instruksi seed production.
+- Preflight live ke `/api/v1/auth/login` pada 2026-12-04 mengizinkan
+  `https://piscall.com`, tetapi juga mengembalikan
+  `Access-Control-Allow-Origin` untuk `http://localhost:5173`,
+  `https://www.piscall.com`, `https://prototype--1.pages.dev`, dan
+  `https://phillyogo-frontend.pages.dev`. `https://app.piscall.com` tidak
+  diizinkan. Ini membuktikan allowlist live masih mencakup origin lokal
+  dan domain lama; butir CORS tetap FAIL.
+- Konfigurasi lokal terbaru hanya memakai `https://piscall.com` sebagai
+  default production, membuang default domain lama, dan menolak origin
+  production non-HTTPS/loopback. Environment VPS tetap harus diatur ke
+  `FRONTEND_URLS=https://piscall.com`, lalu diuji lagi setelah deploy.
+- Verifikasi lokal terbaru: `backend/npm test` menghasilkan 29 lulus,
+  1 skipped,
+  0 gagal; `git diff --check` bersih. Hasil ini tidak memverifikasi
+  deployment atau konfigurasi production.
+- Variabel `SEED_*` yang sebelumnya ditemukan di environment VPS belum
+  diverifikasi terhapus. Migration belum dijalankan di production,
+  perubahan belum dideploy, dan CORS/forced-password-change belum diuji
+  ulang pada layanan live.
+- Secret yang pernah masuk ke Git history belum dihapus dari history.
+  Jangan force-push atau menulis ulang history tanpa persetujuan dan
+  koordinasi semua kolaborator; rotasi secret terdampak tetap diperlukan.
+
+**Kesimpulan:** Temuan kode sudah diremediasi di workspace, tetapi bagian
+ini tetap FAIL sampai akun terdampak dan secret dirotasi, environment
+production dibersihkan, perubahan dideploy, serta kontrol diverifikasi
+ulang pada production. Status checklist tidak dinaikkan berdasarkan
+perubahan lokal saja.
 
 ## 4. Authentication dan Account Security
 

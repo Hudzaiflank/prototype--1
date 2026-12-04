@@ -8,8 +8,10 @@ export async function createTeacher({
   passwordHash,
 }) {
   const [result] = await pool.execute(
-    `INSERT INTO users (school_id, role, full_name, nip, email, password_hash)
-		 VALUES (?, 'TEACHER', ?, ?, ?, ?)`,
+    `INSERT INTO users (
+       school_id, role, full_name, nip, email, password_hash,
+       must_change_password
+     ) VALUES (?, 'TEACHER', ?, ?, ?, ?, 1)`,
     [schoolId, fullName, nip, email, passwordHash],
   );
   return { id: result.insertId, fullName, nip, email };
@@ -148,8 +150,10 @@ export async function importTeachers({ schoolId, teachers, actorUserId }) {
     }
     for (const teacher of teachers) {
       const [result] = await connection.execute(
-        `INSERT INTO users (school_id, role, full_name, nip, email, password_hash)
-	 VALUES (?, 'TEACHER', ?, ?, ?, ?)`,
+        `INSERT INTO users (
+           school_id, role, full_name, nip, email, password_hash,
+           must_change_password
+         ) VALUES (?, 'TEACHER', ?, ?, ?, ?, 1)`,
         [
           schoolId,
           teacher.fullName,

@@ -11,7 +11,13 @@ const metrics = {
   connectionWaitCount: 0,
   totalConnectionWaitMs: 0,
 };
-const aivenCa = readFileSync(new URL("../../aiven-ca.pem", import.meta.url), "utf8");
+function getSslCa() {
+  if (env.database.sslCa) {
+    return env.database.sslCa;
+  }
+
+  return readFileSync(new URL("../../aiven-ca.pem", import.meta.url), "utf8");
+}
 
 function recordQuery(startedAt, sql) {
   const durationMs = Date.now() - startedAt;
@@ -47,9 +53,7 @@ function createConnectionPool(connectionString) {
         password: env.database.password,
         ...(env.database.ssl
           ? {
-              ssl: env.database.sslCa
-                ? { ca: env.database.sslCa }
-                : { ca: aivenCa },
+              ssl: { ca: getSslCa() },
             }
           : {}),
         waitForConnections: true,

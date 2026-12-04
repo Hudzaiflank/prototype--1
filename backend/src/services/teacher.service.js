@@ -1,6 +1,6 @@
-import crypto from "node:crypto";
 import { AppError } from "../utils/errors.js";
 import { hashPassword } from "../utils/password.js";
+import { generateTemporaryPassword } from "../utils/temporaryPassword.js";
 import * as repository from "../repositories/teacher.repository.js";
 import { resetUserPassword } from "../repositories/user.repository.js";
 import XLSX from "../utils/xlsx.js";
@@ -108,7 +108,7 @@ export async function createTeacher({
       teacherEmail = generatedEmail(fullName, schoolDomain, schoolName, suffix);
     }
   }
-  const password = "Guru@123";
+  const password = generateTemporaryPassword();
   const teacher = await repository.createTeacher({
     schoolId,
     fullName,
@@ -172,7 +172,7 @@ export async function resetTeacherPassword({
   schoolId,
   actorUserId,
 }) {
-  const password = "Guru@123";
+  const password = generateTemporaryPassword();
   const teacher = await resetUserPassword({
     userId: teacherId,
     role: "TEACHER",
@@ -203,20 +203,28 @@ export async function importTeachers({
     throw new AppError("Import contains invalid rows", "IMPORT_INVALID", 400, {
       rows: errors,
     });
+  const credentials = await Promise.all(
+    preview.map(async (teacher) => {
+      const password = generateTemporaryPassword();
+      return {
+        ...teacher,
+        password,
+        passwordHash: await hashPassword(password),
+      };
+    }),
+  );
   const created = await repository.importTeachers({
     schoolId,
     actorUserId,
-    teachers: await Promise.all(
-      preview.map(async (teacher) => ({
-        ...teacher,
-        passwordHash: await hashPassword("Guru@123"),
-      })),
-    ),
+    teachers: credentials,
   });
   return {
     count: created.length,
-    teachers: created,
-    defaultPassword: "Guru@123",
+    credentials: credentials.map(({ fullName, email, password }) => ({
+      fullName,
+      email,
+      password,
+    })),
   };
 }
 

@@ -156,7 +156,7 @@ Admin Email:
 admin.sman4bandung@phillyogo.id
 
 Password:
-SMA4@2026
+[REDACTED]
 ```
 
 Satu sekolah hanya memiliki satu Admin.
@@ -276,11 +276,9 @@ Format:
 guru.nama@sman4bandung.co.id
 ```
 
-Default password:
+Temporary password policy:
 
-```text
-Guru@123
-```
+A unique high-entropy temporary password is generated for each account and must be changed before using protected features.
 
 Admin dapat:
 
@@ -321,7 +319,7 @@ Admin
  ↓
 Reset Password
  ↓
-Guru@123
+unique generated temporary password
 ```
 
 Reset password hanya dapat dilakukan Admin.
@@ -1858,7 +1856,7 @@ Sistem dianggap memenuhi requirement jika:
 
 - Admin dapat membuat Guru.
 - Email Guru mengikuti domain sekolah.
-- Default password `Guru@123`.
+- Each teacher receives a unique high-entropy temporary password and must change it at first login.
 - Guru tidak dapat register.
 - Guru dapat diassign ke banyak kelas.
 

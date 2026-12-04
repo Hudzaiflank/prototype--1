@@ -463,13 +463,12 @@ npm run db:cleanup
 
 ---
 
-## 12. Default seed credentials
+## 12. Local seed setup
 
-Nilai default di `.env`:
-
-- Super Admin: `superadmin@gmail.com` / `Bismillah`
-- Sample school: `SMA Negeri 4 Bandung`
-- Sample school admin: `admin.sma-negeri-4-bandung@phillyogo.id` / `SMA4@2026`
+Seed account details must be set explicitly in the local `.env` using the
+`SEED_*` variables from `.env.example`. Use development-only values and
+unique passwords. The seed command refuses to run in production or when
+required seed configuration is missing.
 
 ---
 

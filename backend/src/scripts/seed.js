@@ -2,6 +2,26 @@ import { pool } from "../config/database.js";
 import { env } from "../config/env.js";
 import { hashPassword } from "../utils/password.js";
 
+if (env.nodeEnv === "production") {
+  throw new Error("Database seeding is disabled when NODE_ENV=production.");
+}
+
+const missingSeedConfig = [
+  ["SEED_SUPER_ADMIN_EMAIL", env.seed.superAdminEmail],
+  ["SEED_SUPER_ADMIN_PASSWORD", env.seed.superAdminPassword],
+  ["SEED_SCHOOL_NAME", env.seed.sampleSchoolName],
+  ["SEED_SCHOOL_DOMAIN", env.seed.sampleSchoolDomain],
+  ["SEED_SCHOOL_ADMIN_PASSWORD", env.seed.sampleSchoolAdminPassword],
+]
+  .filter(([, value]) => !value)
+  .map(([name]) => name);
+
+if (missingSeedConfig.length > 0) {
+  throw new Error(
+    `Set required seed configuration before seeding: ${missingSeedConfig.join(", ")}`,
+  );
+}
+
 const slugify = (value) =>
   value
     .toLowerCase()
@@ -9,7 +29,7 @@ const slugify = (value) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-const adminEmail = `admin.${slugify(env.seed.sampleSchoolName)}@phillyogo.id`;
+const adminEmail = `admin.${slugify(env.seed.sampleSchoolName)}@example.invalid`;
 
 const connection = await pool.getConnection();
 try {

@@ -9,8 +9,10 @@ export async function createSchoolWithAdmin({ school, admin }) {
       [school.name, school.level, school.slug],
     );
     await connection.execute(
-      `INSERT INTO users (school_id, role, full_name, email, password_hash)
-			 VALUES (?, 'ADMIN', ?, ?, ?)`,
+      `INSERT INTO users (
+         school_id, role, full_name, email, password_hash,
+         must_change_password
+       ) VALUES (?, 'ADMIN', ?, ?, ?, 1)`,
       [schoolResult.insertId, admin.fullName, admin.email, admin.passwordHash],
     );
     await connection.execute(

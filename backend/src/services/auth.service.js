@@ -23,6 +23,7 @@ const publicUser = (user) => ({
   role: user.role,
   fullName: user.full_name,
   email: user.email,
+  mustChangePassword: Boolean(user.must_change_password),
   school: user.school_id
     ? { id: user.school_id, name: user.school_name, level: user.school_level }
     : null,
@@ -32,6 +33,7 @@ const tokenPayload = (user) => ({
   userId: user.id,
   role: user.role,
   schoolId: user.school_id,
+  mustChangePassword: Boolean(user.must_change_password),
 });
 
 async function issueTokens(user) {

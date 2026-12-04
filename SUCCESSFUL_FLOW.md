@@ -107,10 +107,9 @@ VITE_SOCKET_URL=http://localhost:3000/game
 
 ### Super Admin
 
-```text
-Email: superadmin@gmail.com
-Password: Bismillah
-```
+Gunakan credential lokal yang dikonfigurasi melalui `.env` yang di-ignore.
+Nilai credential tidak disimpan dalam dokumen dan tidak boleh digunakan di
+production.
 
 Jika password tidak berhasil, jalankan ulang:
 
@@ -123,18 +122,13 @@ Seed memperbarui hash password Super Admin menjadi nilai `SEED_SUPER_ADMIN_PASSW
 
 ### Sample Admin
 
-```text
-Email: admin.sma-negeri-4-bandung@phillyogo.id
-Password: SMA4@2026
-```
+Credential sample berasal dari seed lokal dan tidak boleh digunakan di
+production.
 
 ### Teacher
 
-Teacher dibuat oleh Admin. Password default saat pembuatan teacher:
-
-```text
-Guru@123
-```
+Teacher menerima password sementara unik yang ditampilkan satu kali kepada
+Admin. Guru wajib menggantinya sebelum mengakses fitur terlindungi.
 
 ## 4. Alur Role
 
@@ -489,7 +483,7 @@ Login Super Admin berhasil dengan:
 
 ```text
 Email: superadmin@gmail.com
-Password: Bismillah
+Password: [REDACTED]
 ```
 
 CORS preflight lokal dan tunnel aktif juga sudah berhasil diverifikasi saat URL tunnel masih aktif.
@@ -500,11 +494,11 @@ CORS preflight lokal dan tunnel aktif juga sudah berhasil diverifikasi saat URL 
 
 Periksa:
 
-- email `superadmin@gmail.com`
-- password `Bismillah`
+- email dan password lokal dari konfigurasi `SEED_*` pada `backend/.env`
 - backend memakai database lokal yang benar
-- jalankan `npm run db:seed`
+- jalankan `npm run db:seed` hanya pada database development/non-production
 
+Jangan gunakan akun seed atau credential development pada production.
 ### Error CORS atau `net::ERR_FAILED`
 
 Periksa:

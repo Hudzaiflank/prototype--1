@@ -602,7 +602,7 @@ Example:
 ```text
 admin.sman4bandung@phillyogo.id
 
-SMA4@2026
+[REDACTED]
 ```
 
 Password is hashed before database persistence.
@@ -619,11 +619,9 @@ Teacher email:
 guru.nama@sman4bandung.co.id
 ```
 
-Default password:
+Temporary password policy:
 
-```text
-Guru@123
-```
+A unique high-entropy temporary password is generated for each account and must be changed before using protected features.
 
 Password is hashed.
 
@@ -2044,15 +2042,15 @@ optionally revoke other sessions
 
 ---
 
-# 98. Password Reset Default
+# 98. Password Reset
 
 Teacher reset:
 
 ```text
-Guru@123
+unique generated temporary password
 ```
 
-After reset, teacher can immediately log in and should be encouraged/required to change password according to product policy.
+After reset, the teacher must change the unique temporary password before accessing protected features.
 
 Admin reset:
 

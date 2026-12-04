@@ -22,7 +22,7 @@ export function requestLogMiddleware(request, response, next) {
       ip,
       userAgent: request.get("user-agent") ?? "unknown",
       method: request.method,
-      path: request.originalUrl,
+      path: request.path,
       requestId,
       statusCode: response.statusCode,
       durationMs: Date.now() - startedAt,

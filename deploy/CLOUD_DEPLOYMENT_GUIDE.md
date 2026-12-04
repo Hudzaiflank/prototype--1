@@ -2,6 +2,11 @@
 
 Panduan ini deploy PhillyoGo dengan asumsi laptop setelah deployment boleh mati.
 
+> **Status per 2026-12-04:** Panduan ini menjelaskan opsi Railway terdahulu
+> dan bukan arsitektur production aktif. Production saat ini menggunakan
+> Hostinger KVM 2 dan Cloudflare Pages; gunakan
+> `VPS_HOSTINGER_UBUNTU24_SETUP.md` untuk inventaris production.
+
 Arsitektur yang digunakan:
 
 ```text
@@ -134,12 +139,11 @@ JWT_REFRESH_EXPIRES_IN=30d
 
 ROOM_SESSION_TTL_HOURS=24
 
-SEED_SUPER_ADMIN_EMAIL=superadmin@gmail.com
-SEED_SUPER_ADMIN_PASSWORD=ISI_PASSWORD_SUPERADMIN_BARU
-SEED_SCHOOL_NAME=SMA Negeri 4 Bandung
-SEED_SCHOOL_DOMAIN=sman4bandung.co.id
-SEED_SCHOOL_ADMIN_PASSWORD=ISI_PASSWORD_ADMIN_BARU
 ```
+
+Jangan konfigurasi variabel `SEED_*` di production. Script seed menolak
+berjalan saat `NODE_ENV=production`; gunakan akun Super Admin yang sudah
+diprovisikan melalui proses operasional yang disetujui.
 
 ### Catatan `PORT`
 
@@ -158,8 +162,8 @@ Gunakan hasil pertama untuk `JWT_ACCESS_SECRET` dan hasil kedua untuk `JWT_REFRE
 Jangan gunakan:
 
 ```text
-Bismillah
-SMA4@2026
+[REDACTED]
+[REDACTED]
 GANTI_PASSWORD_SUPERADMIN
 replace-with-a-long-random-secret
 ```
@@ -202,13 +206,9 @@ Jalankan:
 npm run db:migrate
 ```
 
-Untuk database baru, isi data awal satu kali:
-
-```bash
-npm run db:seed
-```
-
-Jangan menjalankan seed berulang kali jika tidak ingin mengubah password akun seed.
+Jangan jalankan seed atau konfigurasi `SEED_*` di production. Script seed
+menolak berjalan saat `NODE_ENV=production`; akun awal harus diprovisikan
+melalui proses operasional yang disetujui.
 
 ### Cara B: Jalankan dari komputer lokal dengan variable Railway
 
@@ -218,12 +218,12 @@ Jika Railway tidak menyediakan shell, isi sementara environment variable databas
 Set-Location E:\Innovation-hub\prototype-1\backend
 npm install
 npm run db:migrate
-npm run db:seed
 ```
 
 Pastikan command tersebut benar-benar menggunakan host database Railway. Jangan menjalankan migration ke `localhost` karena itu hanya database lokal.
 
-Setelah migration dan seed selesai, hapus kembali variable database production dari environment lokal atau tutup terminal tersebut.
+Setelah migration selesai, hapus kembali variable database production
+dari environment lokal atau tutup terminal tersebut.
 
 ## 8. Cek backend Railway
 
@@ -412,14 +412,13 @@ Buka:
 https://prototype--1.pages.dev/login
 ```
 
-Gunakan:
+Gunakan akun Super Admin yang telah diprovisikan melalui proses operasional
+yang disetujui. Jangan menjalankan seed di production atau menyimpan
+credential di dokumen.
 
 ```text
-Email: superadmin@gmail.com
-Password: nilai SEED_SUPER_ADMIN_PASSWORD di Railway
+Email/password: gunakan credential operasional yang diberikan secara aman
 ```
-
-Akun tersebut baru tersedia setelah `npm run db:seed` berhasil dijalankan pada database Railway.
 
 Di browser tekan `F12`, buka **Network**, lalu pastikan:
 
@@ -461,9 +460,11 @@ Quick Tunnel mati atau laptop yang menjalankannya mati. Deployment cloud seharus
 
 `DB_HOST` masih `localhost` atau host/port MySQL Railway salah.
 
-### Login selalu gagal setelah seed
+### Login gagal
 
-Pastikan seed dijalankan terhadap database Railway dan password yang dipakai sama dengan `SEED_SUPER_ADMIN_PASSWORD` pada service backend Railway.
+Pastikan akun Super Admin sudah diprovisikan dan aktif. Untuk mengganti
+credential, gunakan alur reset yang tersedia; jangan tambahkan password
+seed ke environment production.
 
 ### Socket.IO tidak tersambung
 

@@ -8,6 +8,7 @@ export function TeacherListPage() {
   const [importing, setImporting] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [importCredentials, setImportCredentials] = useState([]);
   const [success, setSuccess] = useState("");
   const [deletingId, setDeletingId] = useState(null);
   const [pendingDeleteTeacher, setPendingDeleteTeacher] = useState(null);
@@ -25,6 +26,7 @@ export function TeacherListPage() {
     if (!file) return;
     setSelectedFile(file);
     setPreview(null);
+    setImportCredentials([]);
     setError("");
     setSuccess("");
     try {
@@ -44,9 +46,8 @@ export function TeacherListPage() {
     setError("");
     try {
       const { data } = await teacherApi.import(selectedFile);
-      setSuccess(
-        `${data.data.count} guru berhasil ditambahkan. Password default: ${data.data.defaultPassword}`,
-      );
+      setSuccess(`${data.data.count} guru berhasil ditambahkan.`);
+      setImportCredentials(data.data.credentials ?? []);
       setSelectedFile(null);
       setPreview(null);
       const { data: listResponse } = await teacherApi.list();
@@ -179,6 +180,51 @@ export function TeacherListPage() {
       </div>
       {error ? <p className="text-sm text-rose-300">{error}</p> : null}
       {success ? <p className="text-sm text-emerald-300">{success}</p> : null}
+      {importCredentials.length ? (
+        <div className="space-y-4 rounded-2xl border border-emerald-400/40 bg-emerald-950/20 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-semibold text-emerald-200">
+                Password sementara
+              </h2>
+              <p className="mt-1 text-sm text-slate-300">
+                Simpan dan bagikan dengan aman. Setiap guru wajib mengganti
+                password sebelum menggunakan aplikasi. Daftar ini hanya
+                tersedia sampai halaman ditutup atau disembunyikan.
+              </p>
+            </div>
+            <button
+              className="rounded-lg border border-slate-600 px-3 py-2 text-sm"
+              type="button"
+              onClick={() => setImportCredentials([])}
+            >
+              Sembunyikan
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-800 text-slate-400">
+                <tr>
+                  <th className="px-3 py-2">Nama</th>
+                  <th className="px-3 py-2">Email</th>
+                  <th className="px-3 py-2">Password sementara</th>
+                </tr>
+              </thead>
+              <tbody>
+                {importCredentials.map((credential) => (
+                  <tr className="border-b border-slate-900" key={credential.email}>
+                    <td className="px-3 py-2">{credential.fullName}</td>
+                    <td className="px-3 py-2">{credential.email}</td>
+                    <td className="px-3 py-2 font-mono">
+                      {credential.password}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
       {preview ? (
         <div className="space-y-4 rounded-2xl border border-amber-300/40 bg-slate-950/50 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -91,9 +91,14 @@ export function TeacherDetailPage() {
         </div>
       ) : null}
       {credential ? (
-        <p className="rounded-xl border border-emerald-400/50 bg-emerald-950/20 p-4 text-sm text-emerald-200">
-          Password sementara: <strong>{credential.password}</strong>
-        </p>
+        <div className="rounded-xl border border-emerald-400/50 bg-emerald-950/20 p-4 text-sm text-emerald-200">
+          <p>
+            Password sementara: <strong>{credential.password}</strong>
+          </p>
+          <p className="mt-2">
+            Guru wajib mengganti password ini sebelum menggunakan aplikasi.
+          </p>
+        </div>
       ) : null}
     </section>
   );

@@ -65,7 +65,7 @@ Request:
 ```json
 {
   "email": "admin.sman4bandung@phillyogo.id",
-  "password": "SMA4@2026"
+  "password": "[REDACTED]"
 }
 ```
 
@@ -230,7 +230,7 @@ Response:
   "success": true,
   "data": {
     "email": "admin.sman4bandung@phillyogo.id",
-    "password": "SMA4@2026"
+    "password": "[REDACTED]"
   }
 }
 ```
@@ -250,14 +250,8 @@ ADMIN
 Behavior:
 
 ```text
-Reset to default teacher password
+Generate a unique high-entropy temporary password and require a change at first login
 Revoke teacher refresh tokens
-```
-
-Default:
-
-```text
-Guru@123
 ```
 
 Response:
@@ -267,7 +261,7 @@ Response:
   "success": true,
   "data": {
     "email": "guru.budi@sman4bandung.co.id",
-    "password": "Guru@123"
+    "password": "<one-time random temporary password>"
   }
 }
 ```
@@ -366,7 +360,7 @@ Response:
     },
     "admin": {
       "email": "admin.sman4bandung@phillyogo.id",
-      "password": "SMA4@2026"
+      "password": "[REDACTED]"
     }
   }
 }
@@ -540,11 +534,9 @@ Server generates:
 guru.budi@sman4bandung.co.id
 ```
 
-Default password:
+Temporary password policy:
 
-```text
-Guru@123
-```
+A unique high-entropy temporary password is generated for each account and must be changed before using protected features.
 
 Response includes credential once.
 

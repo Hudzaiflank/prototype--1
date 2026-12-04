@@ -39,7 +39,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin.sma-negeri-4-bandung@phillyogo.id\",\n  \"password\": \"SMA4@2026\"\n}"
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}{{apiPrefix}}/auth/login",
@@ -77,7 +77,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"guru.budi.guru.runtime@sman4bandung.co.id\",\n  \"password\": \"Guru@123\"\n}"
+              "raw": "{\n  \"email\": \"{{teacherEmail}}\",\n  \"password\": \"{{teacherPassword}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}{{apiPrefix}}/auth/login",
@@ -682,6 +682,22 @@
     {
       "key": "apiPrefix",
       "value": "/api/v1"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin.local-development-school@example.invalid"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "teacherEmail",
+      "value": ""
+    },
+    {
+      "key": "teacherPassword",
+      "value": ""
     },
     {
       "key": "adminToken",

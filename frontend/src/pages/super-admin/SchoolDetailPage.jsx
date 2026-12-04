@@ -36,7 +36,9 @@ export function SchoolDetailPage() {
     try {
       const { data } = await schoolApi.resetAdminPassword(schoolId);
       setResetCredential(data.data);
-      setMessage("Password Admin berhasil di-reset. Simpan credential ini sekarang.");
+      setMessage(
+        "Password Admin berhasil di-reset. Simpan credential ini sekarang; Admin wajib menggantinya saat login.",
+      );
     } catch (error) {
       setMessage(
         error.response?.data?.message ??

@@ -2,16 +2,15 @@
 
 Panduan ini menjelaskan deployment **frontend dan backend** dari awal.
 
+> **Status per 2026-12-04:** Production saat ini menggunakan Hostinger KVM 2
+> dan Cloudflare Pages. Bagian Quick Tunnel dan Railway di bawah adalah
+> panduan demo/alternatif lama, bukan konfigurasi production aktif. Untuk
+> production, gunakan `VPS_HOSTINGER_UBUNTU24_SETUP.md`.
+
 Ada dua skenario:
 
 1. **Testing cepat sekarang:** backend berjalan di laptop dan dibuka ke internet memakai Cloudflare Quick Tunnel.
 2. **Deployment permanen:** frontend dan backend berjalan di cloud sehingga laptop boleh mati.
-
-URL backend yang sedang aktif sekarang:
-
-```text
-https://cake-tagged-laptop-stick.trycloudflare.com
-```
 
 ## Bagian A: Pahami komponen deployment
 
@@ -126,13 +125,9 @@ npm install
 npm run db:migrate
 ```
 
-Jika database masih kosong, jalankan seed satu kali:
-
-```powershell
-npm run db:seed
-```
-
-Jangan menjalankan seed berulang kali tanpa sengaja karena seed akan memperbarui password akun seed.
+Jangan menjalankan seed atau mengatur variabel `SEED_*` di production.
+Script seed menolak berjalan saat `NODE_ENV=production`. Pastikan akun
+awal diprovisikan melalui proses operasional yang disetujui.
 
 ### 4. Jalankan backend
 
@@ -284,12 +279,9 @@ Buka:
 https://prototype--1.pages.dev/login
 ```
 
-Gunakan akun seed:
-
-```text
-Email: superadmin@gmail.com
-Password: nilai SEED_SUPER_ADMIN_PASSWORD pada backend
-```
+Gunakan akun Super Admin yang telah diprovisikan melalui proses
+operasional yang disetujui. Jangan menyimpan credential production di
+dokumen.
 
 Buka Developer Tools dengan `F12`, lalu tab **Network**.
 
@@ -413,14 +405,10 @@ JWT_REFRESH_EXPIRES_IN=30d
 
 ROOM_SESSION_TTL_HOURS=24
 
-SEED_SUPER_ADMIN_EMAIL=superadmin@gmail.com
-SEED_SUPER_ADMIN_PASSWORD=PASSWORD_SUPERADMIN_BARU
-SEED_SCHOOL_NAME=SMA Negeri 4 Bandung
-SEED_SCHOOL_DOMAIN=sman4bandung.co.id
-SEED_SCHOOL_ADMIN_PASSWORD=PASSWORD_ADMIN_BARU
 ```
 
 Railway biasanya menyediakan `PORT` otomatis. Jangan memaksa `PORT=3000` jika Railway sudah membuat variable `PORT` sendiri.
+Jangan konfigurasi variabel `SEED_*` di service production.
 
 Buat secret JWT dengan command berikut dua kali:
 
@@ -450,16 +438,19 @@ Invoke-WebRequest -UseBasicParsing https://phillyogo-backend-production.up.railw
 
 Harus menghasilkan status `200`.
 
-### 6. Jalankan migration dan seed cloud
+### 6. Jalankan migration cloud
 
-Migration harus dijalankan ke database cloud, bukan MySQL lokal:
+Migration harus dijalankan ke database cloud, bukan MySQL lokal. Seed
+dilarang di production:
 
 ```bash
 npm run db:migrate
-npm run db:seed
 ```
 
-Gunakan Railway shell/run command jika tersedia. Jika menggunakan terminal lokal, pastikan `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan `DB_PASSWORD` menunjuk database cloud.
+Gunakan Railway shell/run command jika tersedia. Jika menggunakan
+terminal lokal, pastikan `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan
+`DB_PASSWORD` menunjuk database cloud. Akun awal harus diprovisikan
+melalui proses operasional yang disetujui.
 
 ### 7. Konfigurasi frontend ke backend cloud
 

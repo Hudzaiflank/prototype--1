@@ -2,6 +2,11 @@
 
 Panduan ini menjalankan backend PhillyoGo dari laptop menggunakan MySQL lokal dan Cloudflare Tunnel.
 
+> **Status:** Panduan ini hanya untuk demo/testing lokal dan bukan arsitektur
+> production saat ini. Production menggunakan Hostinger KVM 2, Docker Compose,
+> MySQL, Nginx, dan Cloudflare Pages; lihat
+> `VPS_HOSTINGER_UBUNTU24_SETUP.md`.
+
 ## Arsitektur
 
 ```text
@@ -70,12 +75,10 @@ JWT_REFRESH_EXPIRES_IN=30d
 
 ROOM_SESSION_TTL_HOURS=24
 
-SEED_SUPER_ADMIN_EMAIL=superadmin@gmail.com
-SEED_SUPER_ADMIN_PASSWORD=PASSWORD_SUPERADMIN_BARU
-SEED_SCHOOL_NAME=SMA Negeri 4 Bandung
-SEED_SCHOOL_DOMAIN=sman4bandung.co.id
-SEED_SCHOOL_ADMIN_PASSWORD=PASSWORD_ADMIN_BARU
 ```
+
+Jangan konfigurasi variabel `SEED_*` di production. Script seed menolak
+berjalan saat `NODE_ENV=production`.
 
 Jika MySQL memakai password, isi:
 
@@ -100,8 +103,8 @@ Jangan gunakan nilai default berikut:
 ```text
 replace-with-a-long-random-secret
 replace-with-another-long-random-secret
-Bismillah
-SMA4@2026
+[REDACTED]
+[REDACTED]
 ```
 
 Jangan commit file `.env` ke Git.
@@ -116,13 +119,9 @@ Pastikan service MySQL berjalan sebelum migration.
 npm run db:migrate
 ```
 
-Jika database masih kosong dan membutuhkan data awal:
-
-```powershell
-npm run db:seed
-```
-
-Jangan menjalankan seed berulang kali pada database yang sudah berisi data.
+Jangan jalankan seed di production. Script seed menolak berjalan saat
+`NODE_ENV=production`; akun awal harus diprovisikan melalui proses
+operasional yang disetujui.
 
 ## 6. Jalankan backend
 
@@ -177,19 +176,16 @@ VITE_API_URL=https://nama-acak.trycloudflare.com/api/v1
 VITE_SOCKET_URL=https://nama-acak.trycloudflare.com/game
 ```
 
-Untuk frontend production, tambahkan domain frontend ke backend:
+Untuk production Piscall, gunakan hanya origin aktif:
 
 ```env
-FRONTEND_URLS=https://domain-frontend-anda
+FRONTEND_URL=https://piscall.com
+FRONTEND_URLS=https://piscall.com
 ```
 
-Jika masih perlu akses lokal, pisahkan dengan koma:
-
-```env
-FRONTEND_URLS=http://localhost:5173,https://domain-frontend-anda
-```
-
-Setelah mengubah `.env`, restart backend.
+Origin lokal hanya untuk development; jangan gabungkan localhost atau
+domain preview/legacy ke konfigurasi production. Restart backend setelah
+mengubah `.env`.
 
 ## Penghentian deployment
 

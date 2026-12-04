@@ -6,6 +6,8 @@ export function registerMonitorSocket(namespace) {
     try {
       const token = socket.handshake.auth?.token;
       const user = token ? verifyAccessToken(token) : null;
+      if (user?.mustChangePassword)
+        return next(new Error("Password change required"));
       if (user?.role !== ROLES.SUPER_ADMIN)
         return next(new Error("Super admin authorization required"));
       socket.data.identity = { kind: ROLES.SUPER_ADMIN, user };

@@ -135,6 +135,8 @@ const StudentTrackingPage = lazyNamed(
 
 function HomeRedirect() {
   const { user } = useAuthContext();
+  if (user?.mustChangePassword)
+    return <Navigate to="/change-password" replace />;
   return <Navigate to={getRoleHome(user?.role)} replace />;
 }
 
@@ -158,6 +160,7 @@ export function AppRouter() {
           </Route>
         </Route>
         <Route element={<ProtectedRoute />}>
+          <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route element={<RoleRoute roles={["SUPER_ADMIN"]} />}>
             <Route element={<SuperAdminLayout />}>
               <Route path="/dashboard" element={<SuperAdminDashboardPage />} />

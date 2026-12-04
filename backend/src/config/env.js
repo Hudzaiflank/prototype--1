@@ -1,12 +1,15 @@
 if (!globalThis.WebSocketPair) await import("dotenv/config");
 
-const DEFAULT_FRONTEND_URLS = [
-  "http://localhost:5173",
-  "https://prototype--1.pages.dev",
-  "https://phillyogo-frontend.pages.dev",
-  "https://piscall.com",
-  "https://www.piscall.com",
-];
+const DEFAULT_FRONTEND_URLS = {
+  development: [
+    "http://localhost:5173",
+    "https://prototype--1.pages.dev",
+    "https://phillyogo-frontend.pages.dev",
+    "https://piscall.com",
+    "https://www.piscall.com",
+  ],
+  production: ["https://piscall.com"],
+};
 
 function parseFrontendUrls(value) {
   return [
@@ -20,16 +23,49 @@ function parseFrontendUrls(value) {
   ];
 }
 
-const configuredFrontendUrls = parseFrontendUrls(
-  process.env.FRONTEND_URLS ?? process.env.FRONTEND_URL,
-);
+export function getFrontendUrls(nodeEnv, configuredUrls) {
+  const origins = [
+    ...(DEFAULT_FRONTEND_URLS[nodeEnv] ?? DEFAULT_FRONTEND_URLS.development),
+    ...parseFrontendUrls(configuredUrls),
+  ];
+  return [
+    ...new Set(
+      origins.filter((origin) => {
+        if (nodeEnv !== "production") return true;
+        try {
+          const parsed = new URL(origin);
+          const hostname = parsed.hostname.toLowerCase();
+          return (
+            parsed.protocol === "https:" &&
+            hostname !== "localhost" &&
+            !hostname.endsWith(".localhost") &&
+            !hostname.startsWith("127.") &&
+            hostname !== "[::1]" &&
+            hostname !== "0.0.0.0"
+          );
+        } catch {
+          return false;
+        }
+      }),
+    ),
+  ];
+}
+
+const nodeEnv = process.env.NODE_ENV ?? "development";
 
 export const env = {
-  nodeEnv: process.env.NODE_ENV ?? "development",
+  nodeEnv,
   port: Number(process.env.PORT ?? 3000),
   apiPrefix: process.env.API_PREFIX ?? "/api/v1",
-  frontendUrl: process.env.FRONTEND_URL ?? "http://localhost:5173",
-  frontendUrls: [...new Set([...DEFAULT_FRONTEND_URLS, ...configuredFrontendUrls])],
+  frontendUrl:
+    process.env.FRONTEND_URL ??
+    (nodeEnv === "production"
+      ? "https://piscall.com"
+      : "http://localhost:5173"),
+  frontendUrls: getFrontendUrls(
+    nodeEnv,
+    process.env.FRONTEND_URLS ?? process.env.FRONTEND_URL,
+  ),
   refreshCookieName: process.env.REFRESH_COOKIE_NAME ?? "phillyogo_refresh",
   retentionDays: Number(process.env.RETENTION_DAYS ?? 30),
   database: {
@@ -50,12 +86,10 @@ export const env = {
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN ?? "30d",
   },
   seed: {
-    superAdminEmail:
-      process.env.SEED_SUPER_ADMIN_EMAIL ?? "superadmin@gmail.com",
-    superAdminPassword: process.env.SEED_SUPER_ADMIN_PASSWORD ?? "Bismillah",
-    sampleSchoolName: process.env.SEED_SCHOOL_NAME ?? "SMA Negeri 4 Bandung",
-    sampleSchoolDomain: process.env.SEED_SCHOOL_DOMAIN ?? "sman4bandung.co.id",
-    sampleSchoolAdminPassword:
-      process.env.SEED_SCHOOL_ADMIN_PASSWORD ?? "SMA4@2026",
+    superAdminEmail: process.env.SEED_SUPER_ADMIN_EMAIL,
+    superAdminPassword: process.env.SEED_SUPER_ADMIN_PASSWORD,
+    sampleSchoolName: process.env.SEED_SCHOOL_NAME,
+    sampleSchoolDomain: process.env.SEED_SCHOOL_DOMAIN,
+    sampleSchoolAdminPassword: process.env.SEED_SCHOOL_ADMIN_PASSWORD,
   },
 };

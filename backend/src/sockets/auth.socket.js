@@ -8,6 +8,8 @@ export function registerSocketAuth(namespace) {
         socket.handshake.auth ?? {};
       if (token) {
         const user = verifyAccessToken(token);
+        if (user.mustChangePassword)
+          return next(new Error("Password change required"));
         if (user.role !== "TEACHER")
           return next(new Error("Teacher socket authorization required"));
         socket.data.identity = {

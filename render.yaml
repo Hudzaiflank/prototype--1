@@ -1,3 +1,4 @@
+# Legacy Render blueprint; not the active production deployment as of 2026-12-04.
 services:
   - type: web
     name: phillyogo-backend
@@ -33,13 +34,3 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
-      - key: SEED_SUPER_ADMIN_EMAIL
-        sync: false
-      - key: SEED_SUPER_ADMIN_PASSWORD
-        sync: false
-      - key: SEED_SCHOOL_NAME
-        sync: false
-      - key: SEED_SCHOOL_DOMAIN
-        sync: false
-      - key: SEED_SCHOOL_ADMIN_PASSWORD
-        sync: false

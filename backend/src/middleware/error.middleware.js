@@ -2,7 +2,7 @@ export function errorMiddleware(error, request, response, _next) {
   console.error("[request-error]", {
     requestId: request?.requestId,
     method: request?.method,
-    path: request?.originalUrl,
+    path: request?.path,
     code: error.code,
     message: error.message,
     stack: error.stack,

@@ -2,6 +2,11 @@
 
 Panduan ini memakai Render Free untuk backend dan TiDB Cloud Starter untuk database MySQL-compatible.
 
+> **Status per 2026-12-04:** Render/TiDB adalah opsi deployment terdahulu,
+> bukan production aktif. Pemilik sistem melaporkan layanan lama sudah
+> dimatikan. Production saat ini menggunakan Hostinger KVM 2 dan Cloudflare
+> Pages; gunakan `VPS_HOSTINGER_UBUNTU24_SETUP.md`.
+
 > **Penting:** Render dapat meminta kartu kredit untuk verifikasi akun, seperti yang muncul pada akun Anda. Jika tidak ingin memasukkan kartu sama sekali, jangan lanjutkan langkah Render di panduan ini. Jalur ini juga tidak menjamin backend selalu aktif: Render Free dapat sleep setelah idle. Untuk backend cloud tanpa laptop dan tanpa kartu, backend perlu dimigrasikan ke layanan Cloudflare Workers; itu bukan deployment langsung dari backend Node.js + Express + Socket.IO saat ini.
 
 ```text
@@ -25,17 +30,16 @@ Keduanya memiliki opsi kuota gratis, tetapi persyaratan akun dapat berbeda. Ini 
 4. Isi prompt variable:
    - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan `DB_PASSWORD`: nilai koneksi TiDB.
    - `FRONTEND_URLS`: sementara isi `https://nama-aplikasi.pages.dev`; nanti ganti dengan domain Cloudflare Pages yang sebenarnya.
-   - `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, `SEED_SCHOOL_NAME`, `SEED_SCHOOL_DOMAIN`, dan `SEED_SCHOOL_ADMIN_PASSWORD`: nilai awal yang aman dan sesuai sekolah.
 5. Biarkan `DB_SSL=true`; koneksi TiDB menggunakan TLS. Secret JWT dibuat otomatis oleh konfigurasi Blueprint.
 6. Tunggu service selesai deploy, lalu salin URL publik Render, misalnya `https://phillyogo-backend.onrender.com`.
 
 Jangan menetapkan `PORT` sendiri. Render mengatur port yang dipakai service.
 
-## 3. Jalankan migration dan seed
+## 3. Jalankan migration
 
 Paket Free tidak menyediakan shell service untuk menjalankan command satu kali. Jalankan migration dari komputer lokal ke database cloud:
 
-1. Buat atau perbarui `backend/.env` (file ini diabaikan Git). Pertahankan nilai lokal yang masih diperlukan, lalu isi koneksi TiDB dan nilai seed produksi:
+1. Buat atau perbarui `backend/.env` (file ini diabaikan Git). Pertahankan nilai lokal yang masih diperlukan, lalu isi koneksi TiDB:
 
    ```env
    NODE_ENV=production
@@ -47,11 +51,6 @@ Paket Free tidak menyediakan shell service untuk menjalankan command satu kali. 
    DB_SSL=true
    DB_CONNECTION_LIMIT=5
 
-   SEED_SUPER_ADMIN_EMAIL=admin@domain-anda
-   SEED_SUPER_ADMIN_PASSWORD=PASSWORD_ACAK_PANJANG
-   SEED_SCHOOL_NAME=NAMA_SEKOLAH
-   SEED_SCHOOL_DOMAIN=domain-sekolah.id
-   SEED_SCHOOL_ADMIN_PASSWORD=PASSWORD_ACAK_LAIN
    ```
 
 2. Pastikan variable koneksi database yang sama sudah disimpan pada service Render.
@@ -59,10 +58,11 @@ Paket Free tidak menyediakan shell service untuk menjalankan command satu kali. 
 
    ```powershell
    npm run db:migrate
-   npm run db:seed
    ```
 
-Migration dan seed mengubah database cloud. Jalankan seed hanya sekali pada database baru. Jangan gunakan password contoh di atas secara literal.
+Migration mengubah database cloud. Jangan konfigurasi `SEED_*` atau
+menjalankan seed di production; script seed menolak `NODE_ENV=production`.
+Provision akun awal melalui proses operasional yang disetujui.
 
 ## 4. Buat project frontend di Cloudflare Pages
 

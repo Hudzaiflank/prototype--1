@@ -92,6 +92,9 @@ export function TeacherFormPage() {
           <p className="mt-1">
             Password sementara: <strong>{credential.password}</strong>
           </p>
+          <p className="mt-3 text-emerald-100">
+            Guru wajib mengganti password ini sebelum menggunakan aplikasi.
+          </p>
           <button
             className="mt-4 text-amber-200"
             type="button"

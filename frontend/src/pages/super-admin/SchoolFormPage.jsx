@@ -81,6 +81,9 @@ export function SchoolFormPage() {
           <p className="mt-1">
             Password sementara: <strong>{credential.password}</strong>
           </p>
+          <p className="mt-3 text-emerald-100">
+            Admin wajib mengganti password ini sebelum menggunakan aplikasi.
+          </p>
           <button
             className="mt-5 rounded-lg border border-emerald-300 px-4 py-2 text-emerald-200"
             type="button"

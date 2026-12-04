@@ -39,10 +39,10 @@ export function Header({ onMenuClick }) {
             {ROLE_LABELS[user?.role] ?? user?.role}
           </p>
         </div>
-        {user?.role === "ADMIN" || user?.role === "TEACHER" ? (
+        {user ? (
           <Link
             className="hidden rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 transition hover:border-amber-300 hover:text-amber-200 sm:block"
-            to={user.role === "ADMIN" ? "/admin/change-password" : "/teacher/change-password"}
+            to="/change-password"
           >
             Ganti password
           </Link>

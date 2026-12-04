@@ -36,6 +36,12 @@ Recommended Postman variables:
 ```text
 baseUrl = http://localhost:3000
 apiPrefix = /api/v1
+superAdminEmail = admin@example.invalid
+superAdminPassword = <set from your local .env>
+adminEmail = admin.local-development-school@example.invalid
+adminPassword = <set from your local .env>
+teacherEmail =
+teacherPassword =
 adminToken =
 teacherToken =
 classId =
@@ -185,22 +191,13 @@ Expected:
 }
 ```
 
-## 4. Default seeded accounts
+## 4. Local test accounts
 
-Admin:
+Configure seed credentials for the local development database only. Do not
+reuse production accounts or passwords. The ordered Postman flow can save
+generated teacher credentials to `teacherEmail` and `teacherPassword`.
 
-```json
-{
-  "email": "admin.sma-negeri-4-bandung@phillyogo.id",
-  "password": "SMA4@2026"
-}
-```
-
-Teacher default password after creation:
-
-```text
-Guru@123
-```
+Use the local `adminEmail` and `adminPassword` variables for Admin login.
 
 ## 5. Test execution conventions
 
@@ -222,8 +219,8 @@ For each test case:
 
 ```json
 {
-  "email": "admin.sma-negeri-4-bandung@phillyogo.id",
-  "password": "SMA4@2026"
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
 }
 ```
 
@@ -252,8 +249,8 @@ Notes:
 
 ```json
 {
-  "email": "guru.budi.guru.runtime@sman4bandung.co.id",
-  "password": "Guru@123"
+  "email": "{{teacherEmail}}",
+  "password": "{{teacherPassword}}"
 }
 ```
 
@@ -442,7 +439,8 @@ Expected:
 - [ ] HTTP 201
 - [ ] returns teacher info and credential
 - [ ] teacher email is generated based on school domain
-- [ ] default password is returned as `Guru@123`
+- [ ] credential is unique and temporary
+- [ ] first login requires a password change before protected access
 
 Result:
 

@@ -2,7 +2,8 @@ import { pool } from "../config/database.js";
 
 const userColumns = `
 	u.id, u.school_id, u.role, u.full_name, u.email, u.password_hash,
-  u.status, u.last_login_at, s.name AS school_name, s.level AS school_level, s.status AS school_status
+  u.must_change_password, u.status, u.last_login_at,
+  s.name AS school_name, s.level AS school_level, s.status AS school_status
 `;
 
 export async function findUserByEmail(email) {
@@ -29,7 +30,7 @@ export async function updateLastLogin(id) {
 
 export async function updatePassword(id, passwordHash) {
   await pool.execute(
-    "UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+    "UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
     [passwordHash, id],
   );
 }
@@ -88,7 +89,7 @@ export async function resetUserPassword({
     const [users] = await connection.execute(lookup.sql, lookup.values);
     if (!users.length) return null;
     await connection.execute(
-      "UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+      "UPDATE users SET password_hash = ?, must_change_password = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
       [passwordHash, users[0].id],
     );
     await connection.execute(
