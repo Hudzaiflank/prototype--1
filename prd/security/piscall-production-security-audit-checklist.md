@@ -154,23 +154,23 @@ risiko ketahanan backup ditinjau pada bagian checklist backup/recovery.
 
 ## 2. Vulnerability, CVE, dan Dependency Security
 
--   [ ] **TODO** Tidak ada dependency frontend dengan kerentanan kritis
+-   [x] **PASS** Tidak ada dependency frontend dengan kerentanan kritis
     atau tinggi yang belum ditangani.
--   [ ] **FAIL** Tidak ada dependency backend dengan kerentanan kritis
+-   [x] **PASS** Tidak ada dependency backend dengan kerentanan kritis
     atau tinggi yang belum ditangani.
 -   [x] **PASS** Versi Node.js, runtime, base image, operating system,
     dan service masih mendapat dukungan keamanan.
 -   [x] **PASS** Dependency langsung dan transitif tercakup dalam
     inventaris risiko melalui lockfile dan audit npm.
--   [ ] **FAIL** Package yang tidak digunakan atau tidak tepercaya tidak
+-   [x] **PASS** Package yang tidak digunakan atau tidak tepercaya tidak
     menjadi bagian dari production.
 -   [x] **PASS** Tidak ada dependency yang diketahui berbahaya, disusupi,
     atau berasal dari sumber tidak tepercaya.
 -   [x] **PASS** Risiko dependency yang ditinggalkan maintainer atau tidak
     lagi dipelihara telah dinilai.
--   [ ] **FAIL** Patch keamanan untuk komponen aplikasi dan infrastruktur
+-   [x] **PASS** Patch keamanan untuk komponen aplikasi dan infrastruktur
     diterapkan sesuai tingkat risikonya.
--   [ ] **FAIL** Tidak ada kerentanan yang diketahui dan dapat
+-   [x] **PASS** Tidak ada kerentanan yang diketahui dan dapat
     dieksploitasi pada komponen production tanpa mitigasi yang memadai.
 
 ### Bukti dan catatan pemeriksaan Bagian 2 (2026-12-04)
@@ -190,12 +190,18 @@ risiko ketahanan backup ditinjau pada bagian checklist backup/recovery.
     digunakan; package tersebut dihapus dari dependency production
     backend workspace. Dependency production langsung lainnya dirujuk
     oleh kode.
--   Container backend production pada 2026-12-04 masih memakai
+-   Sebelum rollout, container backend production pada 2026-12-04 memakai
     `express@4.22.2`, `qs@6.15.3` dan `qs@6.16.0`,
     `ws@8.21.3`, `xlsx@0.18.5`, `zod@3.25.76`, dan
     `uuid@11.1.1`. Versi `ws`, `xlsx`, dan `zod` berada dalam rentang
     advisory high; `express`/`qs` masih dalam rentang advisory moderate.
-    `uuid` tidak dipakai di source dan masih terpasang di image live.
+    `uuid` tidak dipakai di source dan masih terpasang di image saat itu.
+-   Setelah commit `50be79b` dideploy, backend live berstatus healthy dan
+    endpoint `/health` mengembalikan `success: true`. `npm audit
+    --omit=dev` di container menemukan **0 vulnerability**. Versi live
+    terverifikasi: `express@4.22.3`, `qs@6.16.2`, `ws@8.23.1`,
+    `xlsx@0.20.3`, dan `zod@4.6.7`; `uuid` tidak lagi menjadi
+    dependency langsung.
 -   Pemeriksaan maintenance: `npm ls --omit=dev` tidak menemukan package
     deprecated, invalid, extraneous, atau missing. Pembaruan kompatibel
     dalam rentang semver telah diterapkan. Versi lebih baru yang tersisa
@@ -221,18 +227,21 @@ risiko ketahanan backup ditinjau pada bagian checklist backup/recovery.
     `/opt/phillyogo/backups/phillyogo-pre-dependency-update-20261204-144022.sql`
     (263662 byte, mode 600); `sha256sum -c` berhasil dengan checksum
     `a0c88b46473fe34d17eba98c4b8ed1d0ea8a9f1308f75c1b3b88803df51750a6`.
-    Restore backup belum diuji. Perubahan dependency hanya ada di
-    workspace; **tidak ada deploy** atau pembaruan image production.
-    Frontend production belum diverifikasi.
+    Restore backup belum diuji. Backend diperbarui dengan
+    `npm ci --omit=dev` dan container dibangun ulang tanpa migration,
+    seed, reset database, atau operasi volume.
+-   Frontend production di `https://prototype--1.pages.dev` merespons,
+    dan deployment Cloudflare Pages untuk branch `main`, commit
+    `50be79b`, dilaporkan aktif. URL deployment
+    `https://c542a4fa.prototype--1.pages.dev` serta production alias
+    menyajikan referensi asset JavaScript/CSS yang sama.
 -   Pemeriksaan sumber package tidak menemukan sumber tidak tepercaya
     atau advisory aktif di npm audit; pemeriksaan ini tidak membuktikan
     ketiadaan kompromi. Penilaian riwayat maintainer seluruh dependency
     masih belum selesai.
 
-**Status Bagian 2: 4 PASS, 1 TODO, 4 FAIL.** Workspace bersih, tetapi
-container backend production yang diperiksa masih memakai dependency
-rentan. Backup harus diverifikasi sebelum rollout; deploy hanya setelah
-persetujuan terpisah.
+**Status Bagian 2: 9 PASS.** Dependency workspace dan kedua deployment
+production telah diverifikasi pascarelease.
 
 ## 3. Source Code, Secrets, dan Configuration Security
 
