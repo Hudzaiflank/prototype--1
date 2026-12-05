@@ -1,12 +1,13 @@
-import { verifyAccessToken } from "../utils/token.js";
 import { AppError } from "../utils/errors.js";
+import { authenticateAccessToken } from "../services/auth.service.js";
 
-export function requireAuth(request, _response, next) {
+export async function requireAuth(request, _response, next) {
   try {
-    const token = request.headers.authorization?.replace("Bearer ", "");
+    const authorization = request.headers.authorization;
+    const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
     if (!token)
       throw new AppError("Authentication required", "AUTH_REQUIRED", 401);
-    request.user = verifyAccessToken(token);
+    request.user = await authenticateAccessToken(token);
     const allowedDuringPasswordChange =
       request.baseUrl.endsWith("/auth") &&
       ((request.method === "GET" && request.path === "/me") ||
@@ -21,12 +22,8 @@ export function requireAuth(request, _response, next) {
         "PASSWORD_CHANGE_REQUIRED",
         403,
       );
-    next();
+    return next();
   } catch (error) {
-    next(
-      error instanceof AppError
-        ? error
-        : new AppError("Invalid access token", "INVALID_TOKEN", 401),
-    );
+    return next(error);
   }
 }

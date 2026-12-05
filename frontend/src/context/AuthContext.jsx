@@ -88,6 +88,7 @@ export function AuthProvider({ children }) {
         logout,
         refresh,
         setUser: applySession,
+        clearSession,
       }}
     >
       {children}

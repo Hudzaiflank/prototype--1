@@ -1,5 +1,6 @@
-import { verifyAccessToken } from "../utils/token.js";
+import { authenticateAccessToken } from "../services/auth.service.js";
 import { findParticipantBySession } from "../repositories/room.repository.js";
+import { enforceSocketUserSession } from "./socketSessionAuth.js";
 
 export function registerSocketAuth(namespace) {
   namespace.use(async (socket, next) => {
@@ -7,7 +8,7 @@ export function registerSocketAuth(namespace) {
       const { token, participantSessionId, gameSessionId } =
         socket.handshake.auth ?? {};
       if (token) {
-        const user = verifyAccessToken(token);
+        const user = await authenticateAccessToken(token);
         if (user.mustChangePassword)
           return next(new Error("Password change required"));
         if (user.role !== "TEACHER")
@@ -16,6 +17,7 @@ export function registerSocketAuth(namespace) {
           kind: "TEACHER",
           user,
         };
+        enforceSocketUserSession(socket, "TEACHER");
         return next();
       }
       if (!participantSessionId || !gameSessionId)

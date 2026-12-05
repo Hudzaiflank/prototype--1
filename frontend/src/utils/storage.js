@@ -1,14 +1,17 @@
 const PARTICIPANT_SESSION_KEY = "phillyogo.participantSessionId";
 const STUDENT_ROOM_KEY = "phillyogo.studentRoom";
 const STUDENT_NAME_KEY = "phillyogo.studentName";
-const ACCESS_TOKEN_KEY = "phillyogo.accessToken";
 const USER_KEY = "phillyogo.user";
 
-export const getAccessToken = () => sessionStorage.getItem(ACCESS_TOKEN_KEY);
-export const setAccessToken = (value) =>
-  sessionStorage.setItem(ACCESS_TOKEN_KEY, value);
-export const clearAccessToken = () =>
-  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+let accessToken = null;
+
+export const getAccessToken = () => accessToken;
+export const setAccessToken = (value) => {
+  accessToken = value;
+};
+export const clearAccessToken = () => {
+  accessToken = null;
+};
 export const getStoredUser = () => {
   const value = sessionStorage.getItem(USER_KEY);
   if (!value) return null;

@@ -257,14 +257,14 @@ production telah diverifikasi pascarelease.
     production.
 -   [x] **PASS** Stack trace, pesan error internal, dan detail
     konfigurasi sensitif tidak terekspos kepada pengguna.
--   [ ] **FAIL** CORS, trusted origins, allowed hosts, dan konfigurasi
+-   [x] **PASS** CORS, trusted origins, allowed hosts, dan konfigurasi
     environment tidak terlalu permisif.
 -   [ ] **FAIL** Default credential, akun bawaan, dan konfigurasi
     contoh tidak aktif di production.
 -   [x] **PASS** Tidak ada endpoint, fitur, atau kode administratif
     tersembunyi yang tidak memiliki kontrol akses memadai.
 
-### Bukti dan catatan pemeriksaan Bagian 3 (2026-12-04)
+### Temuan saat audit awal Bagian 3 (2026-12-04)
 
 -   Source backend memakai satu password statis yang sama untuk membuat,
     mereset, dan mengimpor akun guru. Nilainya tidak dicantumkan di
@@ -284,7 +284,7 @@ production telah diverifikasi pascarelease.
     log server. Log request menyimpan URL lengkap termasuk query string;
     pencarian source tidak menemukan pemakaian password/token melalui
     query saat audit.
--   CORS tidak menggunakan wildcard, tetapi konfigurasi default selalu
+-   CORS tidak menggunakan wildcard, tetapi konfigurasi default saat itu
     mengizinkan `http://localhost:5173` dan CORS mengizinkan credentials.
 -   Route administratif yang diperiksa memakai autentikasi dan
     pembatasan role. Route tanpa autentikasi yang ditemukan merupakan
@@ -292,91 +292,114 @@ production telah diverifikasi pascarelease.
 -   `.env` frontend hanya mendefinisikan URL API dan Socket.IO; tidak
     ditemukan nama variabel frontend yang menunjukkan secret.
 
-**Status production Bagian 3: 5 PASS, 5 FAIL.** Bagian ini belum lulus.
-Catatan di atas merekam kondisi saat audit 2026-12-04; perubahan workspace
-berikut belum dideploy dan tidak mengubah status production.
+**Status production Bagian 3: 6 PASS, 4 FAIL.** CORS sudah diperbaiki dan
+diverifikasi pada production. Empat temuan lain masih memerlukan tindak
+lanjut.
 
-### Pembaruan remediasi workspace (belum production)
+### Pembaruan remediasi dan verifikasi production (2026-12-04)
 
-- Implementasi lokal mengganti password statis guru pada create, reset,
-  dan import dengan password sementara acak per akun. Login pertama
+- Commit `30bd93e` mengganti password statis guru pada create, reset, dan
+  import dengan password sementara acak per akun. Login pertama
   mewajibkan pergantian password; akses API terlindungi dan Socket.IO
   dibatasi sampai password diganti.
 - Migration `002_user_password_change_required.sql` menambahkan flag
   pergantian password dengan default `0`, sehingga akun lama belum
-  otomatis dikunci atau dirotasi. Password lama yang pernah dibagikan
-  tetap harus direset secara terkontrol; status akun seed production
-  juga perlu diverifikasi.
+  otomatis dikunci atau dirotasi. Migration telah dijalankan pada
+  production; password akun lama tidak berubah. Password lama yang pernah
+  dibagikan tetap perlu ditangani sebelum temuan rotasi dapat PASS.
 - Konfigurasi lokal menolak origin localhost di production, request/error
   log tidak lagi mencatat query string, dan seed menolak
   `NODE_ENV=production`. Panduan deployment dan Render blueprint sudah
   dibersihkan dari instruksi seed production.
-- Preflight live ke `/api/v1/auth/login` pada 2026-12-04 mengizinkan
-  `https://piscall.com`, tetapi juga mengembalikan
-  `Access-Control-Allow-Origin` untuk `http://localhost:5173`,
-  `https://www.piscall.com`, `https://prototype--1.pages.dev`, dan
-  `https://phillyogo-frontend.pages.dev`. `https://app.piscall.com` tidak
-  diizinkan. Ini membuktikan allowlist live masih mencakup origin lokal
-  dan domain lama; butir CORS tetap FAIL.
-- Konfigurasi lokal terbaru hanya memakai `https://piscall.com` sebagai
-  default production, membuang default domain lama, dan menolak origin
-  production non-HTTPS/loopback. Environment VPS tetap harus diatur ke
-  `FRONTEND_URLS=https://piscall.com`, lalu diuji lagi setelah deploy.
+- Backend dari commit `30bd93e` dibangun ulang dan direcreate; migration
+  selesai. `/health/ready` merespons HTTP 200 dan container backend/MySQL
+  healthy.
+- Sebelum deploy, preflight live mengizinkan localhost dan domain lama.
+  Setelah deploy, preflight mengizinkan `https://piscall.com` saja dari
+  origin yang diuji; `http://localhost:5173`, `https://www.piscall.com`,
+  `https://prototype--1.pages.dev`, dan
+  `https://phillyogo-frontend.pages.dev` tidak menerima
+  `Access-Control-Allow-Origin`.
+- Runtime VPS sebelum dan sesudah recreate menunjukkan
+  `NODE_ENV=production`, `FRONTEND_URL=https://piscall.com`, dan
+  `FRONTEND_URLS=https://piscall.com`; tidak ada variabel `SEED_*` pada
+  container maupun baris seed di `.env`.
+- Query ringkasan database mengembalikan 1 `SUPER_ADMIN`, 8 `ADMIN`, dan
+  8 `TEACHER` berstatus `ACTIVE`. Hitungan ini tidak mengidentifikasi
+  akun mana yang dibuat oleh seed atau apakah credential seed pernah
+  dirotasi; butir default account tetap FAIL sampai pemilik akun dan
+  credential awal diverifikasi.
 - Verifikasi lokal terbaru: `backend/npm test` menghasilkan 29 lulus,
   1 skipped,
   0 gagal; `git diff --check` bersih. Hasil ini tidak memverifikasi
-  deployment atau konfigurasi production.
-- Variabel `SEED_*` yang sebelumnya ditemukan di environment VPS belum
-  diverifikasi terhapus. Migration belum dijalankan di production,
-  perubahan belum dideploy, dan CORS/forced-password-change belum diuji
-  ulang pada layanan live.
+  alur forced-password-change pada frontend production.
 - Secret yang pernah masuk ke Git history belum dihapus dari history.
   Jangan force-push atau menulis ulang history tanpa persetujuan dan
   koordinasi semua kolaborator; rotasi secret terdampak tetap diperlukan.
 
-**Kesimpulan:** Temuan kode sudah diremediasi di workspace, tetapi bagian
-ini tetap FAIL sampai akun terdampak dan secret dirotasi, environment
-production dibersihkan, perubahan dideploy, serta kontrol diverifikasi
-ulang pada production. Status checklist tidak dinaikkan berdasarkan
-perubahan lokal saja.
+**Kesimpulan:** CORS PASS. Bagian 3 masih FAIL sampai secret yang pernah
+terekspos ditangani, akun lama dan akun seed diverifikasi, serta secret di
+Git history ditangani secara terkoordinasi.
 
 ## 4. Authentication dan Account Security
 
--   [ ] Mekanisme login hanya menerima identitas dan kredensial yang
+-   [x] **PASS (kode lokal)** Mekanisme login hanya menerima identitas dan kredensial yang
     valid.
--   [ ] Penyimpanan password menggunakan algoritma hashing password yang
+-   [x] **PASS (kode lokal)** Penyimpanan password menggunakan algoritma hashing password yang
     kuat dan konfigurasi yang sesuai.
--   [ ] Kebijakan password memadai untuk tingkat risiko akun.
--   [ ] Respons autentikasi tidak membocorkan informasi akun secara
+-   [ ] **FAIL** Kebijakan password memadai untuk tingkat risiko akun.
+-   [x] **PASS (kode lokal)** Respons autentikasi tidak membocorkan informasi akun secara
     berlebihan.
--   [ ] Perlindungan terhadap brute force, password spraying, credential
+-   [ ] **FAIL** Perlindungan terhadap brute force, password spraying, credential
     stuffing, dan percobaan login otomatis memadai.
--   [ ] Mekanisme logout mengakhiri sesi sesuai desain keamanan.
--   [ ] Token JWT menggunakan algoritma yang diizinkan dan validasi
+-   [x] **PASS (kode lokal)** Mekanisme logout mengakhiri sesi sesuai desain keamanan.
+-   [x] **PASS (kode lokal)** Token JWT menggunakan algoritma yang diizinkan dan validasi
     signature yang benar.
--   [ ] Validasi issuer, audience, expiration, dan klaim token lain
+-   [ ] **FAIL** Validasi issuer, audience, expiration, dan klaim token lain
     diterapkan sesuai kebutuhan.
--   [ ] Token yang kedaluwarsa, tidak valid, dicabut, atau salah konteks
+-   [x] **PASS (kode lokal)** Token yang kedaluwarsa, tidak valid, dicabut, atau salah konteks
     tidak diterima.
--   [ ] Siklus hidup access token dan refresh token aman.
--   [ ] Refresh token tidak dapat digunakan secara tidak semestinya atau
+-   [x] **PASS (kode lokal)** Siklus hidup access token dan refresh token aman.
+-   [x] **PASS (kode lokal)** Refresh token tidak dapat digunakan secara tidak semestinya atau
     dipakai ulang setelah rotasi/pencabutan.
--   [ ] Penyimpanan token di browser mempertimbangkan risiko XSS dan
+-   [x] **PASS (kode lokal)** Penyimpanan token di browser mempertimbangkan risiko XSS dan
     CSRF.
--   [ ] Token tidak terekspos melalui URL, log, analytics, atau pesan
+-   [x] **PASS (kode lokal)** Token tidak terekspos melalui URL, log, analytics, atau pesan
     error.
--   [ ] Perubahan password, pemulihan akun, dan perubahan identitas
+-   [x] **PASS (kode lokal)** Perubahan password, pemulihan akun, dan perubahan identitas
     dilindungi.
--   [ ] Proses reset password tidak dapat digunakan untuk mengambil alih
+-   [x] **PASS (kode lokal)** Proses reset password tidak dapat digunakan untuk mengambil alih
     akun.
--   [ ] Sesi lama ditangani dengan benar setelah perubahan kredensial
+-   [x] **PASS (kode lokal)** Sesi lama ditangani dengan benar setelah perubahan kredensial
     atau status akun.
--   [ ] Akun nonaktif, diblokir, atau dihapus tidak tetap dapat
+-   [x] **PASS (kode lokal)** Akun nonaktif, diblokir, atau dihapus tidak tetap dapat
     melakukan autentikasi.
--   [ ] Akun administratif menggunakan perlindungan yang sesuai dengan
+-   [ ] **FAIL** Akun administratif menggunakan perlindungan yang sesuai dengan
     tingkat kewenangannya.
--   [ ] Mekanisme autentikasi tidak bergantung pada identitas yang dapat
+-   [x] **PASS (kode lokal)** Mekanisme autentikasi tidak bergantung pada identitas yang dapat
     ditebak atau dimanipulasi.
+
+**Ringkasan Bagian 4 (kode lokal): 15 PASS, 4 FAIL.** PASS di atas berdasarkan
+pemeriksaan implementasi dan tes lokal, bukan verifikasi production. FAIL:
+
+**Status production Bagian 4: BELUM DIUJI.** Perubahan Bagian 4 belum
+dipush/deploy; jangan menghitung status lokal di atas sebagai hasil production.
+
+1. **Kebijakan password:** minimum masih 8 karakter; pemilik memilih tidak
+   mengubahnya.
+2. **Brute force/password spraying:** ada limit 30 percobaan per IP per 15 menit
+   dan penundaan progresif per akun, tetapi state tersimpan in-memory; tidak
+   bertahan setelah restart dan tidak dibagi antar-instance.
+3. **Klaim JWT:** algoritma HS256, signature, dan expiration divalidasi, tetapi
+   `issuer` dan `audience` belum ditetapkan/divalidasi. Status tetap FAIL sampai
+   kebutuhan token dan nilainya ditetapkan.
+4. **Perlindungan admin:** MFA belum tersedia; password policy juga belum
+   diperkuat.
+
+Migration `011_user_auth_version.sql` wajib dijalankan saat deploy agar sesi
+lama langsung invalid; setelah deploy lakukan verifikasi login, refresh,
+logout, ganti/reset password, akun/sekolah nonaktif, CORS/Origin, serta
+koneksi socket yang sudah aktif.
 
 ## 5. Authorization, RBAC, dan Data Isolation
 

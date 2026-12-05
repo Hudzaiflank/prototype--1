@@ -79,11 +79,42 @@ export async function findSchoolDetail(id) {
 }
 
 export async function updateSchoolStatus(id, status) {
-  const [result] = await pool.execute(
-    "UPDATE schools SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-    [status, id],
-  );
-  return result.affectedRows > 0;
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [schools] = await connection.execute(
+      "SELECT id FROM schools WHERE id = ? FOR UPDATE",
+      [id],
+    );
+    if (!schools.length) {
+      await connection.rollback();
+      return false;
+    }
+    await connection.execute(
+      "UPDATE schools SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+      [status, id],
+    );
+    if (status === "INACTIVE") {
+      await connection.execute(
+        `UPDATE users SET auth_version = auth_version + 1,
+         updated_at = CURRENT_TIMESTAMP WHERE school_id = ?`,
+        [id],
+      );
+      await connection.execute(
+        `UPDATE refresh_tokens rt JOIN users u ON u.id = rt.user_id
+         SET rt.revoked_at = CURRENT_TIMESTAMP
+         WHERE u.school_id = ? AND rt.revoked_at IS NULL`,
+        [id],
+      );
+    }
+    await connection.commit();
+    return true;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 export async function deleteSchool(id) {

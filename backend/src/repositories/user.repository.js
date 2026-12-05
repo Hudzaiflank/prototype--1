@@ -2,7 +2,7 @@ import { pool } from "../config/database.js";
 
 const userColumns = `
 	u.id, u.school_id, u.role, u.full_name, u.email, u.password_hash,
-  u.must_change_password, u.status, u.last_login_at,
+  u.must_change_password, u.auth_version, u.status, u.last_login_at,
   s.name AS school_name, s.level AS school_level, s.status AS school_status
 `;
 
@@ -22,6 +22,17 @@ export async function findUserById(id) {
   return rows[0] ?? null;
 }
 
+export async function findAuthUserById(id) {
+  const [rows] = await pool.execute(
+    `SELECT u.id, u.school_id, u.role, u.must_change_password, u.auth_version,
+            u.status, s.status AS school_status
+     FROM users u LEFT JOIN schools s ON s.id = u.school_id
+     WHERE u.id = ? LIMIT 1`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
 export async function updateLastLogin(id) {
   await pool.execute("UPDATE users SET last_login_at = NOW() WHERE id = ?", [
     id,
@@ -29,10 +40,32 @@ export async function updateLastLogin(id) {
 }
 
 export async function updatePassword(id, passwordHash) {
-  await pool.execute(
-    "UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-    [passwordHash, id],
-  );
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [result] = await connection.execute(
+      `UPDATE users SET password_hash = ?, must_change_password = 0,
+       auth_version = auth_version + 1, updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`,
+      [passwordHash, id],
+    );
+    if (!result.affectedRows) {
+      await connection.rollback();
+      return false;
+    }
+    await connection.execute(
+      `UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP
+       WHERE user_id = ? AND revoked_at IS NULL`,
+      [id],
+    );
+    await connection.commit();
+    return true;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 export async function storeRefreshToken(userId, tokenHash, expiresAt) {
@@ -53,17 +86,40 @@ export async function findValidRefreshTokens(userId) {
 }
 
 export async function revokeRefreshToken(id) {
-  await pool.execute(
-    "UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE id = ?",
+  const [result] = await pool.execute(
+    `UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP
+     WHERE id = ? AND revoked_at IS NULL AND expires_at > NOW()`,
     [id],
   );
+  return result.affectedRows === 1;
 }
 
-export async function revokeAllRefreshTokens(userId) {
-  await pool.execute(
-    "UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE user_id = ? AND revoked_at IS NULL",
-    [userId],
-  );
+export async function invalidateUserSessions(userId) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [result] = await connection.execute(
+      `UPDATE users SET auth_version = auth_version + 1,
+       updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [userId],
+    );
+    if (!result.affectedRows) {
+      await connection.rollback();
+      return false;
+    }
+    await connection.execute(
+      `UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP
+       WHERE user_id = ? AND revoked_at IS NULL`,
+      [userId],
+    );
+    await connection.commit();
+    return true;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 export async function resetUserPassword({
@@ -89,7 +145,9 @@ export async function resetUserPassword({
     const [users] = await connection.execute(lookup.sql, lookup.values);
     if (!users.length) return null;
     await connection.execute(
-      "UPDATE users SET password_hash = ?, must_change_password = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+      `UPDATE users SET password_hash = ?, must_change_password = 1,
+       auth_version = auth_version + 1, updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`,
       [passwordHash, users[0].id],
     );
     await connection.execute(

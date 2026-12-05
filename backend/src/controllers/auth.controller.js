@@ -73,6 +73,7 @@ export async function changePassword(request, response, next) {
       request.validated.body.currentPassword,
       request.validated.body.newPassword,
     );
+    response.clearCookie(env.refreshCookieName, cookieOptions);
     response.json({ success: true, message: "Password changed successfully" });
   } catch (error) {
     next(error);

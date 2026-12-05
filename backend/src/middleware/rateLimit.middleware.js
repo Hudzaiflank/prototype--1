@@ -1,5 +1,13 @@
+import { isIP } from "node:net";
+
 const requests = new Map();
 let requestsSinceCleanup = 0;
+
+function getClientIp(request) {
+  const realIp = request.get?.("x-real-ip") ?? request.headers?.["x-real-ip"];
+  if (typeof realIp === "string" && isIP(realIp)) return realIp;
+  return request.ip ?? request.socket?.remoteAddress ?? "unknown";
+}
 
 function cleanupExpiredRequests(now) {
   if (requests.size < 1000 && requestsSinceCleanup < 1000) return;
@@ -19,7 +27,7 @@ export function rateLimit({
     const routeKey = `${request.method}:${request.baseUrl}${request.path}`;
     const key =
       identityKey ??
-      `${routeKey}:${request.ip ?? request.socket.remoteAddress ?? "unknown"}`;
+      `${routeKey}:${getClientIp(request)}`;
     const now = Date.now();
     requestsSinceCleanup += 1;
     cleanupExpiredRequests(now);

@@ -5,7 +5,7 @@ import { useAuthContext } from "../../hooks/useAuthContext";
 
 export function ChangePasswordPage() {
   const navigate = useNavigate();
-  const { logout } = useAuthContext();
+  const { clearSession } = useAuthContext();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState("");
@@ -17,7 +17,7 @@ export function ChangePasswordPage() {
     setError("");
     try {
       await authApi.changePassword({ currentPassword, newPassword });
-      await logout();
+      clearSession();
       navigate("/login", {
         replace: true,
         state: { message: "Password berhasil diganti. Silakan masuk lagi." },
