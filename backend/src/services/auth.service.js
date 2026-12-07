@@ -1,6 +1,10 @@
 import { comparePassword, hashPassword } from "../utils/password.js";
 import { AppError } from "../utils/errors.js";
 import {
+  clearAuthLoginAttempts,
+  incrementAuthLoginAttempt,
+} from "../repositories/authLoginLimit.repository.js";
+import {
   findUserByEmail,
   findAuthUserById,
   findUserById,
@@ -52,17 +56,24 @@ async function issueTokens(user) {
 }
 
 export async function login(email, password) {
-  const user = await findUserByEmail(normalizeEmail(email));
+  const normalizedEmail = normalizeEmail(email);
+  const user = await findUserByEmail(normalizedEmail);
   if (
     !user ||
     user.status !== "ACTIVE" ||
     !(await comparePassword(password, user.password_hash))
-  )
+  ) {
+    await incrementAuthLoginAttempt(
+      `account:${normalizedEmail}`,
+      30 * 60 * 1000,
+    );
     throw new AppError("Invalid email or password", "INVALID_CREDENTIALS", 401);
+  }
   if (user.school_id && user.school_status !== "ACTIVE")
     throw new AppError("School is inactive", "SCHOOL_INACTIVE", 403);
   await updateLastLogin(user.id);
   const tokens = await issueTokens(user);
+  await clearAuthLoginAttempts(`account:${normalizedEmail}`);
   return { ...tokens, user: publicUser(user) };
 }
 

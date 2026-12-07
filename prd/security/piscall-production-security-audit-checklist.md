@@ -343,47 +343,75 @@ Git history ditangani secara terkoordinasi.
 
 ## 4. Authentication dan Account Security
 
--   [x] **PASS (kode lokal)** Mekanisme login hanya menerima identitas dan kredensial yang
-    valid.
--   [x] **PASS (kode lokal)** Penyimpanan password menggunakan algoritma hashing password yang
-    kuat dan konfigurasi yang sesuai.
--   [ ] **FAIL** Kebijakan password memadai untuk tingkat risiko akun.
--   [x] **PASS (kode lokal)** Respons autentikasi tidak membocorkan informasi akun secara
-    berlebihan.
--   [ ] **FAIL** Perlindungan terhadap brute force, password spraying, credential
-    stuffing, dan percobaan login otomatis memadai.
--   [x] **PASS (kode lokal)** Mekanisme logout mengakhiri sesi sesuai desain keamanan.
--   [x] **PASS (kode lokal)** Token JWT menggunakan algoritma yang diizinkan dan validasi
-    signature yang benar.
--   [ ] **FAIL** Validasi issuer, audience, expiration, dan klaim token lain
-    diterapkan sesuai kebutuhan.
--   [x] **PASS (kode lokal)** Token yang kedaluwarsa, tidak valid, dicabut, atau salah konteks
-    tidak diterima.
--   [x] **PASS (kode lokal)** Siklus hidup access token dan refresh token aman.
--   [x] **PASS (kode lokal)** Refresh token tidak dapat digunakan secara tidak semestinya atau
-    dipakai ulang setelah rotasi/pencabutan.
--   [x] **PASS (kode lokal)** Penyimpanan token di browser mempertimbangkan risiko XSS dan
-    CSRF.
--   [x] **PASS (kode lokal)** Token tidak terekspos melalui URL, log, analytics, atau pesan
-    error.
--   [x] **PASS (kode lokal)** Perubahan password, pemulihan akun, dan perubahan identitas
-    dilindungi.
--   [x] **PASS (kode lokal)** Proses reset password tidak dapat digunakan untuk mengambil alih
+-   [ ] **PARTIAL (production)** Mekanisme login hanya menerima identitas dan
+    kredensial yang valid. Login dengan akun valid berhasil; penolakan
+    kredensial salah belum diuji live.
+-   [ ] **BELUM DIUJI PRODUCTION** Penyimpanan password menggunakan algoritma
+    hashing password yang kuat dan konfigurasi yang sesuai.
+-   [ ] **FAIL (production)** Kebijakan password memadai untuk tingkat risiko
     akun.
--   [x] **PASS (kode lokal)** Sesi lama ditangani dengan benar setelah perubahan kredensial
-    atau status akun.
--   [x] **PASS (kode lokal)** Akun nonaktif, diblokir, atau dihapus tidak tetap dapat
-    melakukan autentikasi.
--   [ ] **FAIL** Akun administratif menggunakan perlindungan yang sesuai dengan
-    tingkat kewenangannya.
--   [x] **PASS (kode lokal)** Mekanisme autentikasi tidak bergantung pada identitas yang dapat
-    ditebak atau dimanipulasi.
+-   [ ] **PARTIAL (production)** Respons autentikasi tidak membocorkan
+    informasi akun secara berlebihan. Refresh tanpa cookie memberi respons
+    generik 401; respons login dengan kredensial salah belum diuji live.
+-   [ ] **FAIL (production)** Perlindungan terhadap brute force, password
+    spraying, credential stuffing, dan percobaan login otomatis memadai.
+-   [x] **PASS (production)** Mekanisme logout mengakhiri sesi sesuai desain
+    keamanan; logout dan akses kembali ke halaman terlindungi diuji.
+-   [ ] **BELUM DIUJI PRODUCTION** Token JWT menggunakan algoritma yang
+    diizinkan dan validasi signature yang benar.
+-   [ ] **FAIL (production)** Validasi issuer, audience, expiration, dan klaim
+    token lain diterapkan sesuai kebutuhan.
+-   [ ] **PARTIAL (production)** Token tanpa refresh cookie ditolak 401;
+    pengujian token kedaluwarsa dan pemakaian ulang belum dilakukan.
+-   [x] **PASS (production)** Siklus login, refresh setelah reload, dan logout
+    berhasil diuji live.
+-   [ ] **BELUM DIUJI PRODUCTION** Refresh token tidak dapat digunakan secara
+    tidak semestinya atau dipakai ulang setelah rotasi/pencabutan.
+-   [x] **PASS (production)** Frontend live tidak lagi memuat key access token
+    lama; Origin Piscall diterima dan Origin asing ditolak.
+-   [ ] **BELUM DIUJI PRODUCTION** Token tidak terekspos melalui URL, log,
+    analytics, atau pesan error.
+-   [ ] **BELUM DIUJI PRODUCTION** Perubahan password, pemulihan akun, dan
+    perubahan identitas dilindungi.
+-   [ ] **BELUM DIUJI PRODUCTION** Proses reset password tidak dapat digunakan
+    untuk mengambil alih akun.
+-   [ ] **PARTIAL (production)** Logout mengakhiri sesi; invalidasi sesi lama
+    setelah perubahan password atau status akun belum diuji live.
+-   [ ] **BELUM DIUJI PRODUCTION** Akun nonaktif, diblokir, atau dihapus tidak
+    tetap dapat melakukan autentikasi.
+-   [ ] **FAIL (production)** Akun administratif menggunakan perlindungan yang
+    sesuai dengan tingkat kewenangannya.
+-   [ ] **BELUM DIUJI PRODUCTION** Mekanisme autentikasi tidak bergantung pada
+    identitas yang dapat ditebak atau dimanipulasi.
 
-**Ringkasan Bagian 4 (kode lokal): 15 PASS, 4 FAIL.** PASS di atas berdasarkan
-pemeriksaan implementasi dan tes lokal, bukan verifikasi production. FAIL:
+**Ringkasan production Bagian 4: 3 PASS, 4 FAIL, 4 PARTIAL, 8 BELUM DIUJI.**
+Status PASS hanya diberikan pada kontrol yang sudah memiliki bukti uji live.
+FAIL:
 
-**Status production Bagian 4: BELUM DIUJI.** Perubahan Bagian 4 belum
-dipush/deploy; jangan menghitung status lokal di atas sebagai hasil production.
+**Bukti uji production (2026-12-05, commit `5182fb6`):**
+
+- Backup sebelum deployment berhasil dibuat dan diverifikasi:
+  `/opt/phillyogo/backups/phillyogo-pre-auth-deploy-20261205-181820.sql`
+  (263962 bytes; SHA-256
+  `3415ef4cedb39e5d373f524bcf74890f3eb61a5692b3d8d53773e6468849747d`).
+- Migration `011_user_auth_version.sql` berhasil dijalankan dan tercatat
+  pada `schema_migrations`; kolom `auth_version` tersedia dan 17 akun
+  production memiliki versi `1`.
+- Backend container berstatus `healthy`; `/health/ready` mengembalikan
+  HTTP 200.
+- Uji live refresh Origin: `https://piscall.com` mencapai endpoint dan
+  mendapat HTTP 401 karena tidak ada refresh cookie (hasil yang diharapkan);
+  `https://untrusted.example` mendapat HTTP 403 `ORIGIN_NOT_ALLOWED`.
+- Bundle frontend live `index-BG70JHaZ.js` tidak berisi key lama
+  `phillyogo.accessToken`.
+- Pengguna mengonfirmasi login production berhasil, logout mengakhiri
+  sesi dan halaman tetap terautentikasi setelah login ulang dan reload
+  (refresh flow berhasil).
+
+Reset/ganti password, akun atau sekolah nonaktif, pemutusan socket yang
+sudah aktif, invalidasi ulang token, dan MFA belum diuji live. Belum ada
+akun uji non-admin yang disetujui untuk tes reset/status; jangan lakukan
+tes destruktif pada akun production sungguhan.
 
 1. **Kebijakan password:** minimum masih 8 karakter; pemilik memilih tidak
    mengubahnya.
@@ -396,10 +424,10 @@ dipush/deploy; jangan menghitung status lokal di atas sebagai hasil production.
 4. **Perlindungan admin:** MFA belum tersedia; password policy juga belum
    diperkuat.
 
-Migration `011_user_auth_version.sql` wajib dijalankan saat deploy agar sesi
-lama langsung invalid; setelah deploy lakukan verifikasi login, refresh,
-logout, ganti/reset password, akun/sekolah nonaktif, CORS/Origin, serta
-koneksi socket yang sudah aktif.
+Migration `011_user_auth_version.sql` sudah dijalankan saat deploy; sesi
+lama perlu login ulang. Lanjutkan uji yang belum dilakukan setelah akun
+uji production non-admin tersedia, dan jangan menyatakan Bagian 4 lulus
+seluruhnya sebelum empat FAIL ditangani.
 
 ## 5. Authorization, RBAC, dan Data Isolation
 

@@ -4,7 +4,12 @@ import jwt from "jsonwebtoken";
 import { pool } from "../src/config/database.js";
 import { requireAuth } from "../src/middleware/auth.middleware.js";
 import { env } from "../src/config/env.js";
-import { signAccessToken, verifyAccessToken } from "../src/utils/token.js";
+import {
+  signAccessToken,
+  signRefreshToken,
+  verifyAccessToken,
+  verifyRefreshToken,
+} from "../src/utils/token.js";
 
 const activeTemporaryUser = {
   id: 1,
@@ -114,4 +119,38 @@ test("access tokens reject algorithms outside the configured allowlist", () => {
   );
 
   assert.throws(() => verifyAccessToken(token));
+});
+
+test("access and refresh tokens require the configured issuer and audience", () => {
+  const accessToken = signAccessToken({ userId: 1, role: "TEACHER" });
+  const refreshToken = signRefreshToken({ userId: 1, role: "TEACHER" });
+
+  assert.equal(verifyAccessToken(accessToken).iss, "https://api.piscall.com");
+  assert.equal(verifyAccessToken(accessToken).aud, "https://piscall.com");
+  assert.equal(verifyRefreshToken(refreshToken).iss, "https://api.piscall.com");
+  assert.equal(verifyRefreshToken(refreshToken).aud, "https://piscall.com");
+
+  const wrongIssuer = jwt.sign(
+    { userId: 1, role: "TEACHER" },
+    env.jwt.accessSecret,
+    {
+      algorithm: "HS256",
+      issuer: "https://untrusted.example",
+      audience: "https://piscall.com",
+      expiresIn: "1h",
+    },
+  );
+  const wrongAudience = jwt.sign(
+    { userId: 1, role: "TEACHER" },
+    env.jwt.refreshSecret,
+    {
+      algorithm: "HS256",
+      issuer: "https://api.piscall.com",
+      audience: "https://untrusted.example",
+      expiresIn: "1h",
+    },
+  );
+
+  assert.throws(() => verifyAccessToken(wrongIssuer));
+  assert.throws(() => verifyRefreshToken(wrongAudience));
 });

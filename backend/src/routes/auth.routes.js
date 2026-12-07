@@ -11,14 +11,14 @@ import {
 import { loginSchema, passwordSchema } from "../validators/auth.validator.js";
 import { allowRoles } from "../middleware/role.middleware.js";
 import { ROLES } from "../constants/roles.js";
-import { rateLimit } from "../middleware/rateLimit.middleware.js";
+import { persistentRateLimit, rateLimit } from "../middleware/rateLimit.middleware.js";
 import { progressiveLoginDelay } from "../middleware/loginProtection.middleware.js";
 import { requireAllowedAuthOrigin } from "../middleware/authOrigin.middleware.js";
 
 const router = Router();
 router.post(
   "/login",
-  rateLimit({ limit: 30, windowMs: 15 * 60 * 1000 }),
+  persistentRateLimit({ limit: 30, windowMs: 15 * 60 * 1000 }),
   validate(loginSchema),
   progressiveLoginDelay,
   login,
