@@ -1,3 +1,4 @@
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { comparePassword, hashPassword } from "../utils/password.js";
 import { AppError } from "../utils/errors.js";
 import {
@@ -10,6 +11,7 @@ import {
   findUserById,
   findValidRefreshTokens,
   invalidateUserSessions,
+  revokeLegacyRefreshTokens,
   revokeRefreshToken,
   storeRefreshToken,
   updateLastLogin,
@@ -23,6 +25,23 @@ import {
 } from "../utils/token.js";
 
 const normalizeEmail = (email) => email.trim().toLowerCase();
+const missingUserPasswordHash = hashPassword(randomUUID());
+const hashRefreshToken = (token) =>
+  createHash("sha256").update(token).digest("hex");
+const isLegacyRefreshTokenHash = (tokenHash) =>
+  /^\$2[aby]\$\d{2}\$/.test(tokenHash);
+
+async function matchesRefreshToken(token, tokenHash) {
+  if (isLegacyRefreshTokenHash(tokenHash))
+    return comparePassword(token, tokenHash);
+
+  const expectedHash = Buffer.from(hashRefreshToken(token), "hex");
+  const storedHash = Buffer.from(tokenHash, "hex");
+  return (
+    storedHash.length === expectedHash.length &&
+    timingSafeEqual(storedHash, expectedHash)
+  );
+}
 
 const publicUser = (user) => ({
   id: user.id,
@@ -49,7 +68,7 @@ async function issueTokens(user) {
   const refreshPayload = verifyRefreshToken(refreshToken);
   await storeRefreshToken(
     user.id,
-    await hashPassword(refreshToken),
+    hashRefreshToken(refreshToken),
     new Date(refreshPayload.exp * 1000),
   );
   return { accessToken, refreshToken };
@@ -58,10 +77,12 @@ async function issueTokens(user) {
 export async function login(email, password) {
   const normalizedEmail = normalizeEmail(email);
   const user = await findUserByEmail(normalizedEmail);
+  const passwordHash = user?.password_hash ?? (await missingUserPasswordHash);
+  const passwordMatches = await comparePassword(password, passwordHash);
   if (
     !user ||
     user.status !== "ACTIVE" ||
-    !(await comparePassword(password, user.password_hash))
+    !passwordMatches
   ) {
     await incrementAuthLoginAttempt(
       `account:${normalizedEmail}`,
@@ -116,7 +137,7 @@ export async function refresh(refreshToken) {
   const tokens = await findValidRefreshTokens(payload.userId);
   let storedToken;
   for (const candidate of tokens) {
-    if (await comparePassword(refreshToken, candidate.token_hash)) {
+    if (await matchesRefreshToken(refreshToken, candidate.token_hash)) {
       storedToken = candidate;
       break;
     }
@@ -130,7 +151,10 @@ export async function refresh(refreshToken) {
     throw new AppError("School is inactive", "SCHOOL_INACTIVE", 403);
   if (Number(payload.authVersion ?? 0) !== Number(user.auth_version))
     throw new AppError("Invalid refresh token", "INVALID_REFRESH_TOKEN", 401);
-  if (!(await revokeRefreshToken(storedToken.id)))
+  const revoked = isLegacyRefreshTokenHash(storedToken.token_hash)
+    ? await revokeLegacyRefreshTokens(payload.userId)
+    : await revokeRefreshToken(storedToken.id);
+  if (!revoked)
     throw new AppError("Invalid refresh token", "INVALID_REFRESH_TOKEN", 401);
   return { ...(await issueTokens(user)), user: publicUser(user) };
 }

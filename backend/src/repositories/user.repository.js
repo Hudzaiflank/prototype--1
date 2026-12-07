@@ -94,6 +94,16 @@ export async function revokeRefreshToken(id) {
   return result.affectedRows === 1;
 }
 
+export async function revokeLegacyRefreshTokens(userId) {
+  const [result] = await pool.execute(
+    `UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP
+     WHERE user_id = ? AND token_hash LIKE ?
+       AND revoked_at IS NULL AND expires_at > NOW()`,
+    [userId, "$2%"],
+  );
+  return result.affectedRows > 0;
+}
+
 export async function invalidateUserSessions(userId) {
   const connection = await pool.getConnection();
   try {

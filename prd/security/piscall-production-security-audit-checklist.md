@@ -350,9 +350,10 @@ Git history ditangani secara terkoordinasi.
 -   [ ] **FAIL (production)** Kebijakan password memadai untuk tingkat risiko
     akun.
 -   [ ] **PARTIAL (production)** Respons autentikasi tidak membocorkan
-    informasi akun secara berlebihan. Refresh tanpa cookie memberi respons
-    generik 401 dan login dengan kredensial salah memberi 401; isi respons
-    login belum diperiksa untuk membandingkan enumerasi akun.
+    informasi akun secara berlebihan. Error login untuk akun tidak dikenal
+    dan password salah kini memiliki respons generik yang sama dan memakai
+    pemeriksaan hash dummy; verifikasi respons live setelah deploy belum
+    dilakukan.
 -   [x] **PASS (production)** Limit per-IP dan penundaan progresif per akun
     aktif; counter disimpan di MySQL agar berbagi antar-instance dan bertahan
     restart.
@@ -363,8 +364,9 @@ Git history ditangani secara terkoordinasi.
 -   [x] **PASS (production)** Access dan refresh token memakai serta
     memvalidasi issuer, audience, dan expiration; login dan refresh token baru
     berhasil diuji live setelah deploy.
--   [ ] **PARTIAL (production)** Token tanpa refresh cookie ditolak 401;
-    pengujian token kedaluwarsa dan pemakaian ulang belum dilakukan.
+-   [ ] **PARTIAL (production)** Token tanpa refresh cookie ditolak 401.
+    Token kedaluwarsa dan replay setelah rotasi kini ditolak oleh regresi
+    test lokal; verifikasi live setelah deploy belum dilakukan.
 -   [x] **PASS (production)** Siklus login, refresh setelah reload, dan logout
     berhasil diuji live.
 -   [ ] **BELUM DIUJI PRODUCTION** Refresh token tidak dapat digunakan secara
@@ -377,8 +379,10 @@ Git history ditangani secara terkoordinasi.
     perubahan identitas dilindungi.
 -   [ ] **BELUM DIUJI PRODUCTION** Proses reset password tidak dapat digunakan
     untuk mengambil alih akun.
--   [ ] **PARTIAL (production)** Logout mengakhiri sesi; invalidasi sesi lama
-    setelah perubahan password atau status akun belum diuji live.
+-   [ ] **PARTIAL (production)** Logout mengakhiri sesi. Perubahan password
+    menaikkan auth version dan mencabut refresh token; akun nonaktif ditolak.
+    Perilaku ini kini punya regresi test lokal, tetapi belum diverifikasi live
+    setelah deploy.
 -   [ ] **BELUM DIUJI PRODUCTION** Akun nonaktif, diblokir, atau dihapus tidak
     tetap dapat melakukan autentikasi.
 -   [ ] **FAIL (production)** Akun administratif menggunakan perlindungan yang
@@ -421,6 +425,11 @@ FAIL yang tersisa:
   tidak valid mendapat HTTP 400 dan request ke-31 mendapat HTTP 429.
 - Uji progressive delay dengan alamat email sintetis domain `.invalid`:
   enam percobaan mendapat HTTP 401; percobaan keenam tertunda 0.269 detik.
+-   Regresi test lokal pada 2026-12-07: respons login untuk akun tidak dikenal
+  dan password salah sama; refresh token kedaluwarsa dan replay ditolak;
+  refresh-token bcrypt lama dicabut saat rotasi pertama; perubahan password
+  menaikkan auth version dan mencabut refresh token. Hasil ini belum menjadi
+  bukti production sampai perubahan dideploy dan diuji live.
 
 Reset/ganti password, akun atau sekolah nonaktif, pemutusan socket yang
 aktif, invalidasi ulang token, refresh-token replay, dan MFA belum diuji
@@ -514,8 +523,15 @@ dua FAIL yang tersisa ditangani dan butir BELUM DIUJI diperiksa.
 -   [ ] API tidak mengembalikan data berlebihan atau properti sensitif
     yang tidak diperlukan.
 -   [ ] Error API tidak membocorkan detail internal.
--   [ ] Rate limiting dan pembatasan resource diterapkan pada endpoint
-    yang berisiko.
+-   [ ] **PARTIAL (production)** Rate limiting dan pembatasan resource
+    diterapkan pada endpoint yang berisiko. Endpoint masuk room diuji
+    pada backend production melalui loopback VPS dengan 50 request per
+    menit; request ke-51 ditolak. Uji ini tidak melewati Cloudflare/Nginx
+    dan belum memverifikasi IP siswa yang diterima dari jalur publik.
+    Satu request publik dari laptop mendapat HTTP 400 sesuai validasi body
+    kosong, tanpa bergabung ke room. Konfigurasi Nginx meneruskan
+    `$remote_addr` Cloudflare; IP pengunjung asli belum diverifikasi.
+    Endpoint lain belum seluruhnya diverifikasi.
 -   [ ] Batas ukuran request dan payload sesuai kebutuhan.
 -   [ ] Metode HTTP yang diizinkan dibatasi sesuai fungsi endpoint.
 -   [ ] Header keamanan API diterapkan sesuai konteks.

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 
@@ -20,6 +21,7 @@ export const verifyAccessToken = (token) =>
 export const signRefreshToken = (payload) =>
   jwt.sign(payload, env.jwt.refreshSecret, {
     algorithm: "HS256",
+    jwtid: randomUUID(),
     issuer,
     audience,
     expiresIn: env.jwt.refreshExpiresIn,
