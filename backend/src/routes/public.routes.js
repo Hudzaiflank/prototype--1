@@ -12,7 +12,7 @@ const router = Router();
 
 router.post(
   "/rooms/join",
-  rateLimit({ limit: 30 }),
+  rateLimit({ limit: 50 }),
   validate(joinRoomSchema),
   controller.join,
 );

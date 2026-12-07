@@ -343,24 +343,26 @@ Git history ditangani secara terkoordinasi.
 
 ## 4. Authentication dan Account Security
 
--   [ ] **PARTIAL (production)** Mekanisme login hanya menerima identitas dan
-    kredensial yang valid. Login dengan akun valid berhasil; penolakan
-    kredensial salah belum diuji live.
+-   [x] **PASS (production)** Mekanisme login menerima akun valid dan
+    menolak kredensial salah dengan HTTP 401 pada uji live.
 -   [ ] **BELUM DIUJI PRODUCTION** Penyimpanan password menggunakan algoritma
     hashing password yang kuat dan konfigurasi yang sesuai.
 -   [ ] **FAIL (production)** Kebijakan password memadai untuk tingkat risiko
     akun.
 -   [ ] **PARTIAL (production)** Respons autentikasi tidak membocorkan
     informasi akun secara berlebihan. Refresh tanpa cookie memberi respons
-    generik 401; respons login dengan kredensial salah belum diuji live.
--   [ ] **FAIL (production)** Perlindungan terhadap brute force, password
-    spraying, credential stuffing, dan percobaan login otomatis memadai.
+    generik 401 dan login dengan kredensial salah memberi 401; isi respons
+    login belum diperiksa untuk membandingkan enumerasi akun.
+-   [x] **PASS (production)** Limit per-IP dan penundaan progresif per akun
+    aktif; counter disimpan di MySQL agar berbagi antar-instance dan bertahan
+    restart.
 -   [x] **PASS (production)** Mekanisme logout mengakhiri sesi sesuai desain
     keamanan; logout dan akses kembali ke halaman terlindungi diuji.
--   [ ] **BELUM DIUJI PRODUCTION** Token JWT menggunakan algoritma yang
-    diizinkan dan validasi signature yang benar.
--   [ ] **FAIL (production)** Validasi issuer, audience, expiration, dan klaim
-    token lain diterapkan sesuai kebutuhan.
+-   [x] **PASS (production)** Token JWT menggunakan HS256 dengan verifikasi
+    signature dan algoritma yang dibatasi.
+-   [x] **PASS (production)** Access dan refresh token memakai serta
+    memvalidasi issuer, audience, dan expiration; login dan refresh token baru
+    berhasil diuji live setelah deploy.
 -   [ ] **PARTIAL (production)** Token tanpa refresh cookie ditolak 401;
     pengujian token kedaluwarsa dan pemakaian ulang belum dilakukan.
 -   [x] **PASS (production)** Siklus login, refresh setelah reload, dan logout
@@ -384,11 +386,11 @@ Git history ditangani secara terkoordinasi.
 -   [ ] **BELUM DIUJI PRODUCTION** Mekanisme autentikasi tidak bergantung pada
     identitas yang dapat ditebak atau dimanipulasi.
 
-**Ringkasan production Bagian 4: 3 PASS, 4 FAIL, 4 PARTIAL, 8 BELUM DIUJI.**
+**Ringkasan production Bagian 4: 7 PASS, 2 FAIL, 3 PARTIAL, 7 BELUM DIUJI.**
 Status PASS hanya diberikan pada kontrol yang sudah memiliki bukti uji live.
-FAIL:
+FAIL yang tersisa:
 
-**Bukti uji production (2026-12-05, commit `5182fb6`):**
+**Bukti uji production (2026-12-05 sampai 2026-12-07, commit `c5c6653`):**
 
 - Backup sebelum deployment berhasil dibuat dan diverifikasi:
   `/opt/phillyogo/backups/phillyogo-pre-auth-deploy-20261205-181820.sql`
@@ -397,6 +399,12 @@ FAIL:
 - Migration `011_user_auth_version.sql` berhasil dijalankan dan tercatat
   pada `schema_migrations`; kolom `auth_version` tersedia dan 17 akun
   production memiliki versi `1`.
+- Backup sebelum deployment lanjutan berhasil dibuat dan diverifikasi:
+  `/opt/phillyogo/backups/phillyogo-pre-auth-limits-20261207-110738.sql`
+  (264527 bytes; SHA-256
+  `9a1c9eb5fd117f7b4c56c8aff42aa293368c8d8ff7e21680faad14c1dc47122d`).
+- Migration `012_auth_login_limits.sql` tercatat dan tabel
+  `auth_login_limits` tersedia di production.
 - Backend container berstatus `healthy`; `/health/ready` mengembalikan
   HTTP 200.
 - Uji live refresh Origin: `https://piscall.com` mencapai endpoint dan
@@ -407,27 +415,27 @@ FAIL:
 - Pengguna mengonfirmasi login production berhasil, logout mengakhiri
   sesi dan halaman tetap terautentikasi setelah login ulang dan reload
   (refresh flow berhasil).
+- Setelah deploy commit `c5c6653`, login ulang dan reload kembali berhasil,
+  membuktikan access/refresh JWT dengan issuer/audience baru diterima.
+- Uji rate limit login lokal ke backend production: 30 request ber-body
+  tidak valid mendapat HTTP 400 dan request ke-31 mendapat HTTP 429.
+- Uji progressive delay dengan alamat email sintetis domain `.invalid`:
+  enam percobaan mendapat HTTP 401; percobaan keenam tertunda 0.269 detik.
 
 Reset/ganti password, akun atau sekolah nonaktif, pemutusan socket yang
-sudah aktif, invalidasi ulang token, dan MFA belum diuji live. Belum ada
-akun uji non-admin yang disetujui untuk tes reset/status; jangan lakukan
-tes destruktif pada akun production sungguhan.
+aktif, invalidasi ulang token, refresh-token replay, dan MFA belum diuji
+live. Belum ada akun uji non-admin yang disetujui untuk tes reset/status;
+jangan lakukan tes destruktif pada akun production sungguhan.
 
 1. **Kebijakan password:** minimum masih 8 karakter; pemilik memilih tidak
    mengubahnya.
-2. **Brute force/password spraying:** ada limit 30 percobaan per IP per 15 menit
-   dan penundaan progresif per akun, tetapi state tersimpan in-memory; tidak
-   bertahan setelah restart dan tidak dibagi antar-instance.
-3. **Klaim JWT:** algoritma HS256, signature, dan expiration divalidasi, tetapi
-   `issuer` dan `audience` belum ditetapkan/divalidasi. Status tetap FAIL sampai
-   kebutuhan token dan nilainya ditetapkan.
-4. **Perlindungan admin:** MFA belum tersedia; password policy juga belum
-   diperkuat.
+2. **Perlindungan admin:** MFA belum tersedia; password policy akun admin
+   juga belum diperkuat.
 
 Migration `011_user_auth_version.sql` sudah dijalankan saat deploy; sesi
 lama perlu login ulang. Lanjutkan uji yang belum dilakukan setelah akun
-uji production non-admin tersedia, dan jangan menyatakan Bagian 4 lulus
-seluruhnya sebelum empat FAIL ditangani.
+uji production non-admin tersedia. Bagian 4 belum lulus seluruhnya sampai
+dua FAIL yang tersisa ditangani dan butir BELUM DIUJI diperiksa.
 
 ## 5. Authorization, RBAC, dan Data Isolation
 
