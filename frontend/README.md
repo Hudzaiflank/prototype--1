@@ -19,6 +19,10 @@ npm run dev
 - `services/api` dan `services/socket` adalah satu-satunya boundary REST/Socket.IO.
 - `utils` berisi storage session, validasi, formatter, dan constants.
 
+## Halaman tambahan
+
+Prototipe interaktif Journey Emora tersedia melalui path `/journey-emora`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

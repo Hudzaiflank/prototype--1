@@ -246,6 +246,22 @@ export function AppRouter() {
             </Route>
           </Route>
         </Route>
+        <Route
+          path="/journey-emora"
+          element={
+            <iframe
+              title="Journey Emora"
+              src="/journey-emora.html"
+              style={{
+                border: 0,
+                height: "100dvh",
+                inset: 0,
+                position: "fixed",
+                width: "100vw",
+              }}
+            />
+          }
+        />
         <Route path="*" element={<Navigate to="/join" replace />} />
         </Routes>
       </Suspense>
