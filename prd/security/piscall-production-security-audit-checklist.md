@@ -349,11 +349,10 @@ Git history ditangani secara terkoordinasi.
     hashing password yang kuat dan konfigurasi yang sesuai.
 -   [ ] **FAIL (production)** Kebijakan password memadai untuk tingkat risiko
     akun.
--   [ ] **PARTIAL (production)** Respons autentikasi tidak membocorkan
-    informasi akun secara berlebihan. Error login untuk akun tidak dikenal
-    dan password salah kini memiliki respons generik yang sama dan memakai
-    pemeriksaan hash dummy; verifikasi respons live setelah deploy belum
-    dilakukan.
+-   [x] **PASS (production)** Respons autentikasi tidak membocorkan
+    informasi akun secara berlebihan. Pada 2026-12-07, akun guru test dan
+    email acak yang tidak terdaftar, memakai password salah sintetis yang
+    sama, keduanya mendapat HTTP 401 dengan body identik.
 -   [x] **PASS (production)** Limit per-IP dan penundaan progresif per akun
     aktif; counter disimpan di MySQL agar berbagi antar-instance dan bertahan
     restart.
@@ -364,13 +363,15 @@ Git history ditangani secara terkoordinasi.
 -   [x] **PASS (production)** Access dan refresh token memakai serta
     memvalidasi issuer, audience, dan expiration; login dan refresh token baru
     berhasil diuji live setelah deploy.
--   [ ] **PARTIAL (production)** Token tanpa refresh cookie ditolak 401.
-    Token kedaluwarsa dan replay setelah rotasi kini ditolak oleh regresi
-    test lokal; verifikasi live setelah deploy belum dilakukan.
+-   [x] **PASS (production)** Refresh tanpa cookie, token kedaluwarsa, dan
+    replay token lama setelah rotasi semuanya ditolak. Replay live mengonfirmasi
+    cookie berubah sebelum token lama mendapat 401; token expired sintetis
+    diverifikasi di container production dan endpoint memberi 401.
 -   [x] **PASS (production)** Siklus login, refresh setelah reload, dan logout
     berhasil diuji live.
--   [ ] **BELUM DIUJI PRODUCTION** Refresh token tidak dapat digunakan secara
-    tidak semestinya atau dipakai ulang setelah rotasi/pencabutan.
+-   [x] **PASS (production)** Refresh token tidak dapat digunakan secara
+    tidak semestinya atau dipakai ulang setelah rotasi/pencabutan; replay cookie
+    lama setelah rotasi mendapat HTTP 401.
 -   [x] **PASS (production)** Frontend live tidak lagi memuat key access token
     lama; Origin Piscall diterima dan Origin asing ditolak.
 -   [ ] **BELUM DIUJI PRODUCTION** Token tidak terekspos melalui URL, log,
@@ -379,10 +380,9 @@ Git history ditangani secara terkoordinasi.
     perubahan identitas dilindungi.
 -   [ ] **BELUM DIUJI PRODUCTION** Proses reset password tidak dapat digunakan
     untuk mengambil alih akun.
--   [ ] **PARTIAL (production)** Logout mengakhiri sesi. Perubahan password
-    menaikkan auth version dan mencabut refresh token; akun nonaktif ditolak.
-    Perilaku ini kini punya regresi test lokal, tetapi belum diverifikasi live
-    setelah deploy.
+-   [x] **PASS (production)** Logout mengakhiri sesi. Setelah password akun
+    guru test diubah live, access token lama dan refresh cookie lama sama-sama
+    ditolak dengan HTTP 401.
 -   [ ] **BELUM DIUJI PRODUCTION** Akun nonaktif, diblokir, atau dihapus tidak
     tetap dapat melakukan autentikasi.
 -   [ ] **FAIL (production)** Akun administratif menggunakan perlindungan yang
@@ -390,11 +390,12 @@ Git history ditangani secara terkoordinasi.
 -   [ ] **BELUM DIUJI PRODUCTION** Mekanisme autentikasi tidak bergantung pada
     identitas yang dapat ditebak atau dimanipulasi.
 
-**Ringkasan production Bagian 4: 7 PASS, 2 FAIL, 3 PARTIAL, 7 BELUM DIUJI.**
+**Ringkasan production Bagian 4: 11 PASS, 2 FAIL, 0 PARTIAL, 6 BELUM DIUJI.**
 Status PASS hanya diberikan pada kontrol yang sudah memiliki bukti uji live.
 FAIL yang tersisa:
 
-**Bukti uji production (2026-12-05 sampai 2026-12-07, commit `c5c6653`):**
+**Bukti uji production (2026-12-05 sampai 2026-12-07, commits `c5c6653` dan
+`5942ca8`):**
 
 - Backup sebelum deployment berhasil dibuat dan diverifikasi:
   `/opt/phillyogo/backups/phillyogo-pre-auth-deploy-20261205-181820.sql`
@@ -425,16 +426,30 @@ FAIL yang tersisa:
   tidak valid mendapat HTTP 400 dan request ke-31 mendapat HTTP 429.
 - Uji progressive delay dengan alamat email sintetis domain `.invalid`:
   enam percobaan mendapat HTTP 401; percobaan keenam tertunda 0.269 detik.
--   Regresi test lokal pada 2026-12-07: respons login untuk akun tidak dikenal
+- Uji login enumeration live pada 2026-12-07, setelah deploy `5942ca8`:
+  login gagal untuk akun guru test dan email acak tak terdaftar memberi
+  HTTP 401 dengan body respons identik, memakai password salah sintetis.
+- Uji refresh replay live setelah deploy `5942ca8`: login dan refresh pertama
+  memberi HTTP 200; fingerprint cookie berubah; replay memakai cookie lama
+  memberi HTTP 401. Percobaan awal yang memberi 200 tanpa verifikasi
+  fingerprint cookie dianggap tidak konklusif.
+- Uji token kedaluwarsa pada 2026-12-07 di backend container production:
+  token sintetis bertanda tangan production langsung kedaluwarsa,
+  `verifyRefreshToken` melempar `TokenExpiredError`, dan endpoint
+  `/api/v1/auth/refresh` mengembalikan HTTP 401 `INVALID_REFRESH_TOKEN`.
+- Uji invalidasi sesi live setelah ganti password pada akun guru test:
+  login HTTP 200, ganti password HTTP 200, access token lama ke `/auth/me`
+  HTTP 401, dan refresh cookie lama HTTP 401.
+- Regresi test lokal pada 2026-12-07: respons login untuk akun tidak dikenal
   dan password salah sama; refresh token kedaluwarsa dan replay ditolak;
   refresh-token bcrypt lama dicabut saat rotasi pertama; perubahan password
-  menaikkan auth version dan mencabut refresh token. Hasil ini belum menjadi
-  bukti production sampai perubahan dideploy dan diuji live.
+  menaikkan auth version dan mencabut refresh token. Bukti live expiry,
+  replay, dan invalidasi sesi setelah ganti password tercatat di atas.
 
-Reset/ganti password, akun atau sekolah nonaktif, pemutusan socket yang
-aktif, invalidasi ulang token, refresh-token replay, dan MFA belum diuji
-live. Belum ada akun uji non-admin yang disetujui untuk tes reset/status;
-jangan lakukan tes destruktif pada akun production sungguhan.
+Akun atau sekolah nonaktif, pemutusan socket yang aktif, dan MFA belum
+seluruhnya diuji live. Akun guru test tersedia untuk uji non-destruktif;
+jangan lakukan tes status yang berdampak ke pengguna lain atau sekolah
+production bersama.
 
 1. **Kebijakan password:** minimum masih 8 karakter; pemilik memilih tidak
    mengubahnya.
@@ -442,9 +457,9 @@ jangan lakukan tes destruktif pada akun production sungguhan.
    juga belum diperkuat.
 
 Migration `011_user_auth_version.sql` sudah dijalankan saat deploy; sesi
-lama perlu login ulang. Lanjutkan uji yang belum dilakukan setelah akun
-uji production non-admin tersedia. Bagian 4 belum lulus seluruhnya sampai
-dua FAIL yang tersisa ditangani dan butir BELUM DIUJI diperiksa.
+lama perlu login ulang. Lanjutkan uji refresh-token replay dan invalidasi
+sesi menggunakan akun guru test. Bagian 4 belum lulus seluruhnya sampai dua
+FAIL yang tersisa ditangani dan butir BELUM DIUJI diperiksa.
 
 ## 5. Authorization, RBAC, dan Data Isolation
 

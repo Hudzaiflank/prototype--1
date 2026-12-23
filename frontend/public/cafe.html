@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Kafe Cerita 3D</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        font-family: "Trebuchet MS", system-ui, sans-serif;
+        color: #35251f;
+        background: #e9b98f;
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+      }
+      #info {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        background: #fff6e8ee;
+        border-radius: 16px;
+        padding: 10px 14px;
+        text-align: center;
+      }
+      #joy {
+        position: fixed;
+        left: 20px;
+        bottom: 24px;
+        width: 124px;
+        height: 124px;
+        border-radius: 50%;
+        background: #35251f33;
+        border: 3px solid #35251f88;
+        touch-action: none;
+      }
+      #knob {
+        position: absolute;
+        left: 34px;
+        top: 34px;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #c8506a;
+      }
+      #act {
+        position: fixed;
+        right: 20px;
+        bottom: 44px;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        border: 0;
+        background: #1f6f6a;
+        color: #fff;
+        font: 700 16px inherit;
+        opacity: 0.35;
+      }
+      #panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 58%;
+        overflow: auto;
+        background: #fff6e8;
+        border-radius: 22px 22px 0 0;
+        padding: 14px;
+      }
+      #panel:empty {
+        display: none;
+      }
+      #panel button {
+        display: block;
+        width: 100%;
+        font: inherit;
+        font-size: 15px;
+        color: #35251f;
+        background: #fff;
+        border: 2px solid #d9c5a5;
+        border-radius: 14px;
+        padding: 12px;
+        margin-top: 8px;
+        text-align: left;
+        touch-action: none;
+      }
+      #panel button.u {
+        background: #1f6f6a;
+        color: #fff;
+        text-align: center;
+        font-weight: 700;
+      }
+      .say {
+        font-size: 17px;
+        line-height: 1.45;
+        min-height: 50px;
+        margin: 6px 0;
+      }
+      #gauge {
+        position: relative;
+        height: 26px;
+        border-radius: 13px;
+        background: #eadcc4;
+        overflow: hidden;
+      }
+      #gauge i,
+      #gauge s {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+      }
+      #gauge s {
+        left: 65%;
+        width: 20%;
+        background: #8fd48f;
+      }
+      #gauge i {
+        left: 0;
+        width: 0;
+        background: #8a5a3bcc;
+      }
+      .pc #joy,
+      .pc #act {
+        display: none !important;
+      }
+      #panel {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: min(720px, calc(100% - 16px));
+        bottom: 8px;
+        max-height: 56%;
+        background: #fff6e8;
+        border: 4px solid #6b4330;
+        outline: 2px solid #e8c48a;
+        outline-offset: -9px;
+        border-radius: 20px;
+        padding: 18px;
+        box-shadow: 0 14px 40px #0006;
+      }
+      .nama {
+        display: inline-block;
+        background: #6b4330;
+        color: #ffe3a6;
+        font-weight: 700;
+        border-radius: 99px;
+        padding: 5px 18px;
+      }
+      .hati {
+        float: right;
+        color: #c8506a;
+        font-size: 20px;
+        letter-spacing: 2px;
+      }
+      .say {
+        font-size: 18px;
+      }
+      #panel button {
+        border-color: #e8c48a;
+        background: #fffdf8;
+      }
+      #panel button:hover {
+        background: #ffedc9;
+      }
+      #panel button.u {
+        background: #6b4330;
+        border-color: #6b4330;
+        color: #fff6e8;
+      }
+      #tip {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        background: #6b4330;
+        color: #fff6e8;
+        border-radius: 99px;
+        padding: 10px 20px;
+        white-space: nowrap;
+      }
+      #tip:empty {
+        display: none;
+      }
+      #info {
+        max-width: 520px;
+        margin: auto;
+        right: 66px;
+      }
+      #home {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        border: 0;
+        background: #fff6e8;
+        font-size: 22px;
+      }
+      #lobi {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: #3a221599;
+      }
+      #lobi[hidden] {
+        display: none;
+      }
+      .kartu {
+        width: min(420px, 100%);
+        max-height: 100%;
+        overflow: auto;
+        background: #fff6e8;
+        border: 5px solid #6b4330;
+        border-radius: 28px;
+        padding: 24px;
+        text-align: center;
+      }
+      .kartu h1 {
+        margin: 0;
+        font:
+          700 44px Georgia,
+          serif;
+        color: #6b4330;
+      }
+      .kartu p {
+        line-height: 1.5;
+      }
+      .kartu button {
+        display: block;
+        width: 100%;
+        margin-top: 10px;
+        padding: 13px;
+        border-radius: 99px;
+        border: 2px solid #6b4330;
+        background: #fffdf8;
+        color: #35251f;
+        font: 700 16px inherit;
+        cursor: pointer;
+      }
+      .kartu button.u {
+        background: #6b4330;
+        color: #ffe3a6;
+      }
+      .kisi {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 10px;
+      }
+      #mm {
+        position: fixed;
+        top: 68px;
+        right: 10px;
+      }
+      #lobi {
+        background: radial-gradient(circle at 50% 35%, #fff6e8b0, #6b433066);
+      }
+      .kartu {
+        background: none;
+        border: 0;
+        text-shadow: 0 1px 6px #fff;
+      }
+      .kartu h1 {
+        font-size: clamp(46px, 12vw, 76px);
+        text-shadow: 0 4px 0 #fff;
+      }
+      .kartu button {
+        max-width: 280px;
+        margin: 12px auto 0;
+        box-shadow: 0 5px 0 #3d241a;
+        text-shadow: none;
+      }
+      .kisi {
+        gap: 0 10px;
+      }
+      body:has(#lobi:not([hidden])) :is(#info, #mm, #home, #joy, #act) {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="info"></div>
+    <div id="joy"><div id="knob"></div></div>
+    <button id="act">Aksi</button>
+    <div id="panel"></div>
+    <div id="tip"></div>
+    <button id="home" aria-label="Kembali ke lobi">⌂</button
+    ><canvas id="mm" width="110" height="110"></canvas>
+    <div id="lobi"><div class="kartu"></div></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      // Tiap babak: [ucapan, respons empati, terlalu cepat memberi saran, meremehkan]
+      const T = [
+        {
+          n: "Rara",
+          c: "#c8506a",
+          h: "#3a2418",
+          tip: "Sebutkan perasaannya dulu, supaya teman tahu ia didengar.",
+          b: [
+            [
+              "Di grup kelas, pesanku selalu dilewati. Seperti aku tidak ada.",
+              "Pasti sepi rasanya, sudah bicara tapi tidak ditanggapi.",
+              "Kamu cari grup lain saja.",
+              "Ah, mungkin mereka cuma sibuk.",
+            ],
+            [
+              "Tadi mereka janjian pergi. Aku baru tahu dari foto.",
+              "Itu menyakitkan. Mau cerita apa yang kamu rasakan saat melihatnya?",
+              "Besok langsung tegur mereka.",
+              "Tidak usah dipikirkan.",
+            ],
+            [
+              "Aku jadi mikir, apa aku membosankan?",
+              "Wajar kamu bertanya begitu, tapi satu kejadian tidak menentukan nilaimu.",
+              "Coba jadi lebih lucu.",
+              "Jangan lebay, ah.",
+            ],
+          ],
+        },
+        {
+          n: "Bima",
+          c: "#3f7fb5",
+          h: "#1d1d22",
+          tip: "Beri ruang. Pertanyaan terbuka lebih menolong daripada ceramah.",
+          b: [
+            [
+              "Nilaiku turun. Aku belum berani bilang ke orang tua.",
+              "Kedengarannya kamu takut mengecewakan mereka.",
+              "Belajar lebih rajin saja.",
+              "Cuma nilai, kok.",
+            ],
+            [
+              "Aku sudah belajar sampai malam, tetap saja jeblok.",
+              "Capek ya, sudah berusaha tapi hasilnya belum kelihatan.",
+              "Ganti cara belajarmu, ikut les.",
+              "Berarti kurang niat.",
+            ],
+            [
+              "Aku bingung harus mulai dari mana.",
+              "Kita pikirkan pelan-pelan. Bagian mana yang paling berat?",
+              "Bilang saja malam ini, beres.",
+              "Nanti juga lupa.",
+            ],
+          ],
+        },
+        {
+          n: "Sinta",
+          c: "#7a5aa6",
+          h: "#5b321c",
+          tip: "Untuk ejekan yang berulang, temani dan ajak bicara ke orang dewasa.",
+          b: [
+            [
+              "Ada yang terus mengejek penampilanku di kelas.",
+              "Itu tidak pantas, dan itu bukan salahmu.",
+              "Balas ejek saja.",
+              "Mereka cuma bercanda.",
+            ],
+            [
+              "Aku jadi malas masuk sekolah.",
+              "Aku paham, sulit datang ke tempat yang membuatmu tidak nyaman.",
+              "Cuekin saja, gampang.",
+              "Jangan baper.",
+            ],
+            [
+              "Kalau aku lapor, nanti dibilang pengadu.",
+              "Takut begitu wajar. Mau aku temani ke Guru BK?",
+              "Laporkan sekarang, jangan banyak pikir.",
+              "Ya sudah, diamkan saja.",
+            ],
+          ],
+        },
+        {
+          n: "Dafa",
+          c: "#3d8b5f",
+          h: "#2b1a10",
+          tip: "Mendengarkan tidak harus langsung menemukan jawaban.",
+          b: [
+            [
+              "Orang tuaku sering bertengkar akhir-akhir ini.",
+              "Berat sekali, apalagi terjadi di rumahmu sendiri.",
+              "Suruh mereka berhenti.",
+              "Semua orang tua juga begitu.",
+            ],
+            [
+              "Aku pakai headset, tapi tetap kepikiran.",
+              "Kamu sedang berusaha bertahan. Itu pasti melelahkan.",
+              "Main ke luar saja terus.",
+              "Volumenya kurang kencang, kali.",
+            ],
+            [
+              "Kadang aku merasa itu gara-gara aku.",
+              "Pertengkaran orang dewasa bukan tanggung jawabmu. Kamu tidak sendirian.",
+              "Coba jadi anak yang lebih baik.",
+              "Jangan dipikirkan.",
+            ],
+          ],
+        },
+      ];
+      const pc = !matchMedia("(pointer:coarse)").matches;
+      document.documentElement.classList.toggle("pc", pc);
+      const $ = (s) => document.querySelector(s),
+        panel = $("#panel");
+      let best = {};
+      try {
+        best = JSON.parse(localStorage.getItem("kafe_cerita")) || {};
+      } catch (e) {}
+      const R = new THREE.WebGLRenderer({ antialias: true });
+      R.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+      R.shadowMap.enabled = true;
+      document.body.prepend(R.domElement);
+      const S = new THREE.Scene(),
+        cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+      S.background = new THREE.Color(0xf6c9a0);
+      S.fog = new THREE.Fog(0xf6c9a0, 35, 80);
+      S.add(new THREE.HemisphereLight(0xfff0dd, 0x6a4a3a, 0.8));
+      const L = new THREE.DirectionalLight(0xffd9a8, 0.7);
+      L.position.set(5, 10, 6);
+      L.castShadow = true;
+      Object.assign(L.shadow.camera, {
+        left: -10,
+        right: 10,
+        top: 10,
+        bottom: -10,
+      });
+      S.add(L);
+      const mat = (c) =>
+        new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 });
+      function add(g, c, x, y, z, p = S) {
+        const o = new THREE.Mesh(g, mat(c));
+        o.position.set(x, y, z);
+        o.castShadow = o.receiveShadow = true;
+        p.add(o);
+        return o;
+      }
+      const ball = (r, c, x, y, z, p) =>
+          add(new THREE.SphereGeometry(r, 24, 18), c, x, y, z, p),
+        tube = (a, b, h, c, x, y, z, p) =>
+          add(new THREE.CylinderGeometry(a, b, h, 24), c, x, y, z, p),
+        blok = (w, h, d, c, x, y, z, p) =>
+          add(new THREE.BoxGeometry(w, h, d), c, x, y, z, p);
+      const halang = [],
+        disk = (r, c, x, y, z) => {
+          const m = tube(r, r, 0.04, c, x, y, z);
+          m.castShadow = false;
+          return m;
+        };
+      tube(27, 28, 0.4, 0x8fca7a, 0, -0.35, 0);
+      const air = tube(60, 60, 0.1, 0x6fbfd8, 0, -0.8, 0);
+      air.receiveShadow = false;
+      blok(14, 0.1, 15, 0xc99468, 0, -0.08, -0.5);
+      [
+        [7, 0.5, 12, 2.4],
+        [-7, 3, -13, 6],
+        [0, 8, 2, 15],
+      ].forEach(([x, z, a, b]) => {
+        for (let i = 0; i <= 9; i++)
+          disk(
+            1.1,
+            0xf1d9a8,
+            x + ((a - x) * i) / 9,
+            -0.12,
+            z + ((b - z) * i) / 9,
+          );
+      });
+      disk(5, 0xd9a86c, 12, -0.1, 2);
+      disk(5, 0xb9e0a0, -13, -0.09, 6);
+      disk(5, 0xf1d9a8, 2, -0.1, 15);
+      /* bangunan kafe */
+      blok(15, 4, 0.4, 0x2d6a70, 0, 2, -8);
+      [-4.5, 0, 4.5].forEach((x) => {
+        blok(2.6, 1.7, 0.1, 0x7a4d35, x, 2.2, -7.75);
+        blok(2.3, 1.4, 0.12, 0x9fd3ee, x, 2.2, -7.73);
+      });
+      blok(15, 3.8, 3, 0xf4d7a8, 0, 1.9, -9.7);
+      blok(16, 0.5, 4.4, 0xc8506a, 0, 4.3, -9.3);
+      for (let i = -7; i <= 7; i++)
+        blok(1, 0.15, 1.3, i % 2 ? 0xfff6e8 : 0xc8506a, i, 3.7, -7.3);
+      /* pohon, bunga, lampu */
+      [
+        [-9, -9],
+        [-17, -3],
+        [-19, 9],
+        [-12, 16],
+        [-5, 21],
+        [9, 19],
+        [17, 11],
+        [20, -3],
+        [14, -10],
+        [9, -14],
+        [-12, -15],
+        [0, -19],
+        [-20, -12],
+        [21, 6],
+        [-7, 14],
+        [10, 9],
+        [-9, -2],
+        [9, -5],
+      ].forEach(([x, z], i) => {
+        tube(0.25, 0.35, 1.6, 0x8b5e3c, x, 0.8, z);
+        ball(1.4, [0x3d8b5f, 0x56a86b, 0xe78fa3][i % 3], x, 2.4, z);
+        ball(0.9, [0x56a86b, 0x6fbf7a, 0xf2a9bb][i % 3], x + 0.5, 3.3, z);
+        halang.push([x, z, 0.7]);
+      });
+      for (let i = 0; i < 90; i++) {
+        const a = i * 2.4,
+          r = 9 + ((i * 7) % 16);
+        ball(
+          0.16,
+          [0xff8fab, 0xffd166, 0xb59cff, 0xffffff][i % 4],
+          Math.cos(a) * r,
+          0.05,
+          Math.sin(a) * r,
+        ).castShadow = false;
+      }
+      [
+        [5, 8],
+        [-5, 8],
+        [9, 0],
+        [-9, 4],
+      ].forEach(([x, z]) => {
+        tube(0.07, 0.09, 2.6, 0x35251f, x, 1.3, z);
+        ball(0.25, 0xffe3a6, x, 2.7, z).material.emissive.set(0xaa8844);
+        halang.push([x, z, 0.3]);
+      });
+      /* payung teras, gazebo, kolam */
+      [
+        [15, -0.5, 0xc8506a],
+        [15, 4.5, 0x1f6f6a],
+      ].forEach(([x, z, c]) => {
+        tube(0.06, 0.06, 2.4, 0x7a4d35, x, 1.2, z);
+        add(new THREE.ConeGeometry(1.5, 0.8, 16), c, x, 2.7, z);
+        tube(0.6, 0.6, 0.1, 0xfff6e8, x, 0.8, z);
+        halang.push([x, z, 0.8]);
+      });
+      [
+        [-16, 4],
+        [-10, 4],
+        [-16, 9],
+        [-10, 9],
+      ].forEach(([x, z]) => {
+        tube(0.14, 0.14, 3.2, 0xffffff, x, 1.6, z);
+        halang.push([x, z, 0.3]);
+      });
+      blok(7, 0.3, 6, 0x8a5a3b, -13, 3.3, 4).position.z = 6.5;
+      disk(3.4, 0x6fbfd8, -3, -0.06, 17);
+      halang.push([-3, 17, 3.4]);
+      [
+        [-4, 16],
+        [-2, 18],
+      ].forEach(([x, z]) => disk(0.5, 0x3d8b5f, x, 0, z));
+      blok(5, 1.1, 1, 0x8a5a3b, 0, 0.55, -5.5);
+      blok(1.2, 1, 0.7, 0xc8506a, 0, 1.6, -5.6);
+      tube(0.14, 0.11, 0.25, 0xffffff, 0, 1.23, -5.1);
+
+      function orang(baju, rambut) {
+        const g = new THREE.Group();
+        S.add(g);
+        const limb = (x, y, c, r, h) => {
+          const p = new THREE.Group();
+          p.position.set(x, y, 0);
+          g.add(p);
+          tube(r, r * 0.8, h, c, 0, -h / 2, 0, p);
+          ball(r, c, 0, -h, 0, p);
+          return p;
+        };
+        tube(0.3, 0.4, 0.8, baju, 0, 1.05, 0, g);
+        ball(0.3, baju, 0, 1.45, 0, g);
+        const k = new THREE.Group();
+        k.position.y = 1.95;
+        g.add(k);
+        ball(0.42, 0xf1c9a0, 0, 0, 0, k);
+        ball(0.43, rambut, 0, 0.08, -0.09, k);
+        [-0.14, 0.14].forEach((x) => ball(0.05, 0x35251f, x, 0, 0.4, k));
+        g.userData = {
+          k,
+          l: [
+            limb(-0.17, 0.7, 0x3f4e66, 0.14, 0.6),
+            limb(0.17, 0.7, 0x3f4e66, 0.14, 0.6),
+          ],
+          a: [
+            limb(-0.42, 1.45, baju, 0.11, 0.65),
+            limb(0.42, 1.45, baju, 0.11, 0.65),
+          ],
+        };
+        return g;
+      }
+      const me = orang(0xfff6e8, 0x4a2f1f);
+      blok(0.45, 0.6, 0.08, 0x1f6f6a, 0, 1, 0.36, me);
+      me.position.set(0, 0, 3);
+      const MINUM = ["cokelat hangat", "teh melati", "susu madu", "teh jahe"];
+      const tamu = T.map((t, i) => {
+        const [x, z, tempat] = [
+            [-2.3, -1.5, "dalam kafe"],
+            [12, 2, "teras"],
+            [-13, 7, "gazebo taman"],
+            [2, 14, "tepi kolam"],
+          ][i],
+          g = orang(t.c, t.h);
+        g.position.set(x, -0.25, z - 1);
+        g.userData.l.forEach((l) => (l.rotation.x = -1.4));
+        tube(0.75, 0.75, 0.1, 0x7a4d35, x, 0.85, z);
+        tube(0.1, 0.2, 0.8, 0x35251f, x, 0.4, z);
+        const tanda = add(
+          new THREE.OctahedronGeometry(0.2),
+          0xffd166,
+          x,
+          2.9,
+          z - 1,
+        );
+        return { t, g, x, z, tempat, tanda, minum: MINUM[i], beres: false };
+      });
+      let pesanan = null,
+        gelas = false,
+        dekat = null,
+        fokus = null,
+        jx = 0,
+        jz = 0,
+        jid = null,
+        vx = 0,
+        vz = 0,
+        ph = 0,
+        isi = 0,
+        tuang = false,
+        dengar = false,
+        huruf = 0,
+        cerita = null;
+      const cup = tube(0.13, 0.1, 0.24, 0xffffff, 0, 1.15, 0.55, me);
+      cup.visible = false;
+      const info = () =>
+        ($("#info").textContent = pesanan
+          ? gelas
+            ? `Antar ${pesanan.minum} ke ${pesanan.t.n} di ${pesanan.tempat}`
+            : `Seduh ${pesanan.minum} di mesin merah`
+          : `Hampiri pelanggan bertanda kuning · ${tamu.filter((a) => a.beres).length}/4 didengar`);
+      let holdFn = null,
+        lobi = true,
+        nama = "";
+      function buka(h) {
+        holdFn = null;
+        panel.innerHTML = h;
+        panel.scrollTop = 0;
+        jx = jz = 0;
+        jid = null;
+        $("#knob").style.transform = "";
+        $("#joy").hidden = $("#act").hidden = true;
+      }
+      function tutup() {
+        holdFn = null;
+        panel.innerHTML = "";
+        fokus = cerita = null;
+        tuang = dengar = false;
+        $("#joy").hidden = $("#act").hidden = false;
+        info();
+      }
+      function btn(x, fn, c = "") {
+        const b = document.createElement("button");
+        b.textContent = x;
+        b.className = c;
+        b.onclick = fn;
+        panel.appendChild(b);
+        return b;
+      }
+      function tahan(b, fn) {
+        holdFn = fn;
+        if (pc) b.textContent += " (Spasi)";
+        b.onpointerdown = (e) => {
+          b.setPointerCapture(e.pointerId);
+          fn(true);
+        };
+        b.onpointerup = b.onpointercancel = () => fn(false);
+      }
+      function seduh() {
+        buka(
+          `<b>Seduh ${pesanan.minum}</b><p>Tahan tombol, lepas saat isinya di zona hijau.</p><div id="gauge"><s></s><i></i></div>`,
+        );
+        isi = 0;
+        tahan(btn("Tahan untuk menuang", null, "u"), (on) => {
+          tuang = on;
+          if (on || !isi) return;
+          if (isi > 0.65 && isi < 0.85) {
+            gelas = cup.visible = true;
+            tutup();
+          } else {
+            $(".say")?.remove();
+            panel.insertAdjacentHTML(
+              "afterbegin",
+              `<div class="say">${isi < 0.65 ? "Masih kurang" : "Kepenuhan"}, coba lagi.</div>`,
+            );
+            isi = 0;
+          }
+        });
+        btn("Nanti saja", tutup);
+      }
+      function babak() {
+        const a = cerita,
+          [kata] = a.t.b[a.i];
+        huruf = 0;
+        buka(
+          `<span class="nama">${a.t.n}</span><span class="hati">${"♥".repeat(a.skor)}${"♡".repeat(6 - a.skor)}</span><p class="say"></p>`,
+        );
+        tahan(
+          btn("Tahan untuk mendengarkan", null, "u"),
+          (on) => (dengar = on),
+        );
+      }
+      function pilihan() {
+        const a = cerita,
+          [, ...r] = a.t.b[a.i];
+        panel.querySelector("button").remove();
+        holdFn = null;
+        r.map((x, n) => [x, 2 - n])
+          .sort(() => Math.random() - 0.5)
+          .forEach(([x, v]) =>
+            btn(x, () => {
+              a.skor += v;
+              a.reaksi = v;
+              buka(
+                `<span class="nama">${a.t.n}</span><p class="say">${["Oh… mungkin seharusnya aku tidak cerita.", "Hmm. Aku belum siap ke situ.", "Iya… lega ada yang mengerti."][v]}</p>`,
+              );
+              btn("Lanjut", () => (++a.i < 3 ? babak() : selesai()), "u");
+            }),
+          );
+      }
+      function selesai() {
+        const a = cerita,
+          s = a.skor >= 5 ? 3 : a.skor >= 3 ? 2 : 1;
+        a.beres = true;
+        best[a.t.n] = Math.max(s, best[a.t.n] || 0);
+        try {
+          localStorage.setItem("kafe_cerita_" + nama, JSON.stringify(best));
+        } catch (e) {}
+        pesanan = null;
+        buka(
+          `<h2>${"★".repeat(s)}${"☆".repeat(3 - s)}</h2><p><b>Catatan barista:</b> ${a.t.tip}</p><small>Dukungan teman tidak menggantikan Guru BK.</small>`,
+        );
+        btn("Kembali ke kafe", tutup, "u");
+      }
+      $("#act").onclick = () => {
+        if (!dekat) return;
+        if (dekat === "mesin") return seduh();
+        const a = dekat;
+        fokus = a;
+        if (a === pesanan && gelas) {
+          gelas = cup.visible = false;
+          cerita = a;
+          a.i = a.skor = 0;
+          a.reaksi = 2;
+          return babak();
+        }
+        if (!pesanan) {
+          pesanan = a;
+          buka(
+            `<span class="nama">${a.t.n}</span><p class="say">“Boleh minta ${a.minum}? Aku… lagi ingin cerita.”</p>`,
+          );
+        } else
+          buka(
+            `<p class="say">Selesaikan dulu pesanan ${pesanan.t.n}, ya.</p>`,
+          );
+        btn("Oke", tutup, "u");
+      };
+      const joy = $("#joy"),
+        geser = (e) => {
+          const r = joy.getBoundingClientRect();
+          let x = (e.clientX - r.left - 62) / 45,
+            y = (e.clientY - r.top - 62) / 45;
+          const l = Math.max(1, Math.hypot(x, y));
+          jx = x / l;
+          jz = y / l;
+          $("#knob").style.transform = `translate(${jx * 38}px,${jz * 38}px)`;
+        };
+      joy.onpointerdown = (e) => {
+        jid = e.pointerId;
+        joy.setPointerCapture(jid);
+        geser(e);
+      };
+      joy.onpointermove = (e) => {
+        if (e.pointerId === jid) geser(e);
+      };
+      joy.onpointerup = joy.onpointercancel = () => {
+        jid = null;
+        jx = jz = 0;
+        $("#knob").style.transform = "";
+      };
+      const keys = {};
+      onkeydown = (e) => {
+        keys[e.code] = 1;
+        if (lobi) return;
+        if (e.code === "Space" && holdFn) {
+          e.preventDefault();
+          if (!e.repeat) holdFn(true);
+        }
+        if (e.code === "KeyE" && !e.repeat && !panel.innerHTML)
+          $("#act").onclick();
+      };
+      onkeyup = (e) => {
+        keys[e.code] = 0;
+        if (e.code === "Space" && holdFn) {
+          e.preventDefault();
+          holdFn(false);
+        }
+      };
+      onblur = () => {
+        for (const k in keys) keys[k] = 0;
+        tuang = dengar = false;
+      };
+      function ukur() {
+        R.setSize(innerWidth, innerHeight);
+        cam.aspect = innerWidth / innerHeight;
+        cam.updateProjectionMatrix();
+      }
+      onresize = ukur;
+      ukur();
+      info();
+      const lihat = new THREE.Vector3(0, 1, 2),
+        P = me.position,
+        v3 = new THREE.Vector3();
+      cam.position.set(0, 7, 11);
+      const mm = $("#mm").getContext("2d");
+      function peta2() {
+        const d = (x, z, r, c) => {
+          mm.fillStyle = c;
+          mm.beginPath();
+          mm.arc(55 + x * 2, 55 + z * 2, r, 0, 7);
+          mm.fill();
+        };
+        mm.clearRect(0, 0, 110, 110);
+        d(0, 0, 54, "#8fca7a");
+        mm.fillStyle = "#c99468";
+        mm.fillRect(41, 39, 28, 30);
+        tamu.forEach((a) => d(a.x, a.z, 4, a.beres ? "#fff" : "#ffd166"));
+        d(P.x, P.z, 4, "#6b4330");
+      }
+      const clock = new THREE.Clock();
+      let t = 0;
+      (function putar() {
+        requestAnimationFrame(putar);
+        const dt = Math.min(clock.getDelta(), 0.05),
+          k = (n) => 1 - Math.exp(-n * dt);
+        t += dt;
+        const bebas = !panel.innerHTML && !lobi,
+          ix = bebas
+            ? jx ||
+              !!(keys.KeyD || keys.ArrowRight) - !!(keys.KeyA || keys.ArrowLeft)
+            : 0,
+          iz = bebas
+            ? jz ||
+              !!(keys.KeyS || keys.ArrowDown) - !!(keys.KeyW || keys.ArrowUp)
+            : 0;
+        $("#tip").textContent = pc && bebas && dekat ? "Tekan E" : "";
+        vx += (ix * 6.5 - vx) * k(9);
+        vz += (iz * 6.5 - vz) * k(9);
+        const v = Math.hypot(vx, vz);
+        P.x += vx * dt;
+        P.z += vz * dt;
+        halang.forEach(([x, z, r]) => {
+          const dx = P.x - x,
+            dz = P.z - z,
+            d = Math.hypot(dx, dz) || 0.01;
+          if (d < r + 0.4) {
+            P.x = x + (dx / d) * (r + 0.4);
+            P.z = z + (dz / d) * (r + 0.4);
+          }
+        });
+        const jauh = Math.hypot(P.x, P.z);
+        if (jauh > 25) {
+          P.x *= 25 / jauh;
+          P.z *= 25 / jauh;
+        }
+        if (Math.abs(P.x) < 8 && P.z < -7 && P.z > -12) P.z = -7;
+        if (Math.abs(P.x) < 2.9 && Math.abs(P.z + 5.5) < 0.9) P.z = -4.6;
+        L.position.set(P.x + 5, 10, P.z + 6);
+        L.target.position.copy(P);
+        L.target.updateMatrixWorld();
+        peta2();
+        tamu.forEach((a) =>
+          [a.z, a.z - 1].forEach((z) => {
+            const dx = P.x - a.x,
+              dz = P.z - z,
+              d = Math.hypot(dx, dz) || 0.01;
+            if (d < 1.1) {
+              P.x = a.x + (dx / d) * 1.1;
+              P.z = z + (dz / d) * 1.1;
+            }
+          }),
+        );
+        if (v > 0.2) {
+          const d = Math.atan2(vx, vz) - me.rotation.y;
+          me.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * k(12);
+        }
+        ph += v * dt * 2.2;
+        const sw = Math.sin(ph) * 0.8 * Math.min(1, v / 5),
+          u = me.userData;
+        u.l[0].rotation.x = sw;
+        u.l[1].rotation.x = -sw;
+        u.a[0].rotation.x = -sw;
+        u.a[1].rotation.x = gelas ? -1.3 : sw;
+        P.y = Math.abs(Math.cos(ph)) * 0.08 * Math.min(1, v / 5);
+        dekat =
+          pesanan && !gelas && Math.hypot(P.x, P.z + 5) < 1.8
+            ? "mesin"
+            : tamu.find(
+                (a) => !a.beres && Math.hypot(P.x - a.x, P.z - a.z) < 2,
+              ) || null;
+        $("#act").style.opacity = dekat ? 1 : 0.35;
+        tamu.forEach((a, i) => {
+          const q = a.g.userData.k,
+            aktif = a === cerita;
+          q.rotation.x +=
+            ((aktif ? [0.35, 0.15, -0.05][a.reaksi] : a.beres ? -0.05 : 0.25) -
+              q.rotation.x) *
+            k(4);
+          q.rotation.y = Math.sin(t * 0.7 + i) * 0.2;
+          a.g.position.y = -0.25 + Math.sin(t * 2 + i) * 0.02;
+          a.tanda.visible = !a.beres;
+          a.tanda.rotation.y = t * 2;
+          a.tanda.position.y = 2.7 + Math.sin(t * 3 + i) * 0.12;
+        });
+        if (tuang) {
+          isi = Math.min(1, isi + dt * 0.45);
+        }
+        const bar = $("#gauge i");
+        if (bar) bar.style.width = isi * 100 + "%";
+        if (dengar && cerita) {
+          const kata = cerita.t.b[cerita.i][0];
+          if (huruf < kata.length) {
+            huruf = Math.min(kata.length, huruf + dt * 28);
+            $(".say").textContent = kata.slice(0, huruf | 0);
+            if (huruf >= kata.length) {
+              dengar = false;
+              pilihan();
+            }
+          }
+        }
+        const f = fokus;
+        me.visible = !f;
+        v3.set(f ? f.x : P.x, f ? 4.2 : 8, f ? f.z + 4 : P.z + 8.5);
+        if (lobi) {
+          v3.set(Math.sin(t * 0.12) * 30, 14, Math.cos(t * 0.12) * 30);
+          lihat.set(0, 0, 0);
+        }
+        cam.position.lerp(v3, k(3));
+        v3.set(f ? f.x : P.x, f ? 0.4 : 0.8, f ? f.z : P.z - 1);
+        if (!lobi) lihat.lerp(v3, k(4));
+        cam.lookAt(lihat);
+        R.render(S, cam);
+      })();
+      const kartu = $(".kartu");
+      function layar(h, tombol) {
+        kartu.innerHTML = h;
+        tombol.forEach(([x, fn, c]) => {
+          const b = document.createElement("button");
+          b.textContent = x;
+          b.className = c || "";
+          b.onclick = fn;
+          kartu.appendChild(b);
+        });
+      }
+      function utama() {
+        lobi = true;
+        tutup();
+        $("#lobi").hidden = false;
+        layar(
+          "<h1>Kafe Cerita</h1><p>Seduh minuman hangat, lalu dengarkan dengan sepenuh hati.</p>",
+          [
+            ["Main", pilih, "u"],
+            [
+              "Cara Bermain",
+              () =>
+                info2(
+                  "Cara Bermain",
+                  pc
+                    ? "WASD atau panah untuk berjalan, E untuk aksi, tahan Spasi untuk menuang dan mendengarkan."
+                    : "Geser joystick untuk berjalan, ketuk Aksi, tahan tombol untuk menuang dan mendengarkan.",
+                ),
+            ],
+            [
+              "Tentang",
+              () =>
+                info2(
+                  "Tentang",
+                  "Game latihan empati dengan cerita contoh. Dukungan teman tidak menggantikan Guru BK.",
+                ),
+            ],
+          ],
+        );
+      }
+      function info2(j, isi) {
+        layar(`<h2>${j}</h2><p>${isi}</p>`, [["Kembali", utama, "u"]]);
+      }
+      function pilih() {
+        layar('<h2>Siapa baristanya hari ini?</h2><div class="kisi"></div>', [
+          ["Kembali", utama],
+        ]);
+        [
+          "Andi",
+          "Budi",
+          "Citra",
+          "Dinda",
+          "Fajar",
+          "Nabila",
+          "Rizky",
+          "Salsabila",
+        ].forEach((n) => {
+          const b = document.createElement("button");
+          b.textContent = n;
+          b.onclick = () => mulai(n);
+          $(".kisi").appendChild(b);
+        });
+      }
+      function mulai(n) {
+        nama = n;
+        best = {};
+        try {
+          best = JSON.parse(localStorage.getItem("kafe_cerita_" + n)) || {};
+        } catch (e) {}
+        tamu.forEach((a) => (a.beres = false));
+        pesanan = cerita = null;
+        gelas = cup.visible = false;
+        P.set(0, 0, 3);
+        lobi = false;
+        $("#lobi").hidden = true;
+        tutup();
+        $("#info").textContent =
+          `Halo, ${n}! Hampiri pelanggan bertanda kuning.`;
+      }
+      $("#home").onclick = utama;
+      utama();
+    </script>
+  </body>
+</html>

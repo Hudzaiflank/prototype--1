@@ -21,7 +21,7 @@ npm run dev
 
 ## Halaman tambahan
 
-Prototipe interaktif Journey Emora tersedia melalui path `/journey-emora`.
+Prototipe interaktif tersedia melalui path `/journey-emora` dan `/cafe`.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

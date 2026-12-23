@@ -262,6 +262,22 @@ export function AppRouter() {
             />
           }
         />
+        <Route
+          path="/cafe"
+          element={
+            <iframe
+              title="Kafe Cerita 3D"
+              src="/cafe.html"
+              style={{
+                border: 0,
+                height: "100dvh",
+                inset: 0,
+                position: "fixed",
+                width: "100vw",
+              }}
+            />
+          }
+        />
         <Route path="*" element={<Navigate to="/join" replace />} />
         </Routes>
       </Suspense>
