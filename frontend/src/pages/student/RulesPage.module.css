@@ -72,7 +72,7 @@
   width: 90rem;
   aspect-ratio: 1;
   margin: -45rem 0 0 -45rem;
-  background: url(../../assets/ukiran.svg) center / contain;
+  background: var(--ukiran, url(../../assets/ukiran.svg)) center / contain;
   opacity: 0.1;
 }
 
@@ -117,11 +117,6 @@
   height: min(100%, 38rem);
   min-height: 27rem;
   perspective: 110rem;
-  transition:
-    transform 0.7s var(--ease),
-    width 0.7s var(--ease),
-    height 0.7s var(--ease),
-    min-height 0.7s var(--ease);
 }
 .card {
   position: absolute;
@@ -156,7 +151,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: url(../../assets/ukiran.svg) center / max(130%, 40rem);
+  background: var(--ukiran, url(../../assets/ukiran.svg)) center / max(130%, 40rem);
 }
 .face {
   transform: rotateY(180deg);

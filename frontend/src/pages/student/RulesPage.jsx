@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
+import ukiran from "../../assets/ukiran.svg";
 import s from "./RulesPage.module.css";
 import { cards, sprite } from "./rulesCards";
 
@@ -108,19 +109,50 @@ function RuleCard({ card, index, step, onForward, onBack }) {
   );
 }
 
+// SVG ukiran berat digambar ulang tiap kartu membesar, jadi dijadikan gambar sekali saja.
+async function rasterizeUkiran() {
+  const image = new Image();
+  image.src = ukiran;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1400;
+  canvas.getContext("2d").drawImage(image, 0, 0, 1400, 1400);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve));
+  return URL.createObjectURL(blob);
+}
+
 export function RulesPage() {
   const navigate = useNavigate();
   const stageRef = useRef(null);
+  const deckRef = useRef(null);
+  const [pattern, setPattern] = useState(null);
   const [step, setStep] = useState(0);
   const [allRead, setAllRead] = useState(false);
   const isEnd = step === LAST;
 
   const show = (next) => {
+    const deck = deckRef.current;
+    const height = deck.offsetHeight;
+    const from = new DOMMatrix(getComputedStyle(deck).transform);
     // Judul baru harus sudah tampil sebelum bisa menerima fokus.
     flushSync(() => {
       setStep(next);
       if (next === LAST) setAllRead(true);
     });
+    // Ukuran tumpukan dianimasikan lewat transform; menganimasikan width/height membuat layar patah-patah.
+    // Tinggi 0 berarti tumpukan sedang disembunyikan di langkah terakhir.
+    if (
+      height &&
+      deck.offsetHeight &&
+      deck.offsetHeight !== height &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      from.scaleSelf(height / deck.offsetHeight);
+      deck.animate(
+        { transform: [from.toString(), getComputedStyle(deck).transform] },
+        { duration: 700, easing: "cubic-bezier(0.2, 0.75, 0.2, 1)" },
+      );
+    }
     stageRef.current
       .querySelector("[data-current] :is(h1, h2)")
       .focus({ preventScroll: true });
@@ -141,6 +173,23 @@ export function RulesPage() {
     return () => document.removeEventListener("keydown", handleKey);
   });
 
+  useEffect(() => {
+    let url;
+    let left = false;
+    rasterizeUkiran().then(
+      (made) => {
+        url = made;
+        if (left) URL.revokeObjectURL(url);
+        else setPattern(url);
+      },
+      () => {}, // Gagal: CSS tetap memakai SVG aslinya.
+    );
+    return () => {
+      left = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, []);
+
   const handleStart = () => {
     sessionStorage.setItem(RULES_ACCEPTED_KEY, "true");
     navigate("/join", { state: { fromRules: true } });
@@ -151,7 +200,11 @@ export function RulesPage() {
   else if (step === cards.length || allRead) nextLabel = "Lihat semua";
 
   return (
-    <div className={s.page} data-step={step}>
+    <div
+      className={s.page}
+      data-step={step}
+      style={pattern ? { "--ukiran": `url(${pattern})` } : undefined}
+    >
       {sprite}
       <div className={s.stage} ref={stageRef}>
         <section
@@ -164,6 +217,7 @@ export function RulesPage() {
         </section>
 
         <ol
+          ref={deckRef}
           className={s.deck}
           aria-label="Kartu aturan"
           onClick={step === 0 ? forward : undefined}
