@@ -1,0 +1,2 @@
+# Cloudflare masih menyimpan rules.html lama di /rules; arahkan ke aplikasi React.
+/rules / 200
