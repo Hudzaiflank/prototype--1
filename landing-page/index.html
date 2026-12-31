@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Piscall | Game yang membuat siswa berani bercerita</title>
+    <meta
+      name="description"
+      content="Piscall adalah kumpulan game untuk kelas BK SMP dan SMA. Lewat bermain, siswa lebih mudah terbuka dan Guru BK lebih cepat tahu siapa yang perlu didampingi."
+    />
+    <!-- Draf: hapus baris ini saat halaman siap dipublikasikan. -->
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..800&family=Kalam:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#isi">Langsung ke isi</a>
+
+    <main>
+    <div class="sheet"><div class="sheet-in table">
+      <header class="bar wrap">
+        <a class="brand" href="#"><img src="logo.png" alt="" width="44" height="44" />Piscall</a>
+        <nav aria-label="Navigasi utama">
+          <a class="nav-link" href="#game">Game</a>
+          <a class="nav-link" href="#sesi">Cara main</a>
+          <a class="nav-link" href="#produk">Aplikasinya</a>
+          <a class="nav-link" href="#perjalanan">Perjalanan</a>
+          <a class="nav-link" href="#model">Model bisnis</a>
+          <a class="nav-room" href="https://piscall.com/join">Masuk ke room</a>
+        </nav>
+      </header>
+
+        <section class="hero wrap" id="isi">
+          <h1>Di balik <span class="keep">“enggak apa-apa”,</span> ada cerita.</h1>
+          <div class="hero-text">
+            <p>
+              Piscall adalah kumpulan game untuk kelas BK. Lewat bermain,
+              siswa lebih mudah terbuka tentang hal yang biasanya ia simpan.
+            </p>
+            <a class="button" href="#kontak">Jadwalkan demo</a>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Contoh kartu cerita">
+          <div class="cards" id="hero-cards" data-deal>
+            <button class="card" type="button" data-story="Nilaiku turun, dan aku takut bilang ke Ayah."></button>
+            <button class="card" type="button" data-story="Aku selalu dapat ranking. Capek banget, tapi enggak ada yang tahu."></button>
+            <button class="card" type="button" data-story="Kalau istirahat, aku lebih sering duduk sendirian."></button>
+            <button class="card" type="button" data-story="Di grup kelas aku sering dijadiin bahan ketawaan."></button>
+            <button class="card" type="button" data-story="Orang tuaku pisah. Aku belum cerita ke siapa-siapa."></button>
+          </div>
+          <p class="hint">Ketuk kartu untuk membaliknya. Semua cerita di halaman ini hanya contoh.</p>
+        </section>
+    </div></div>
+
+    <section class="sheet" id="masalah"><div class="sheet-in field">
+      <div class="wrap field-head">
+        <h2>Satu Guru BK menjaga 730 siswa.</h2>
+        <p>Itu kondisi nyata di satu SMP negeri di Bandung. Sentuh kartu mana saja untuk memainkan satu kelas.</p>
+      </div>
+      <div class="students" id="students" aria-hidden="true" data-deal></div>
+      <div class="wrap field-foot">
+        <p id="field-count" aria-live="polite"></p>
+        <button class="button" type="button" id="play-class">Mainkan satu kelas</button>
+      </div>
+    </div></section>
+
+    <section class="sheet"><div class="sheet-in compare">
+      <div class="wrap">
+        <div class="head">
+          <h2>Cara yang ada sering terlambat</h2>
+          <p>Piscall membantu Guru BK mendengar siswa lebih awal.</p>
+        </div>
+        <ul class="ways" data-deal>
+          <li>
+            <div class="prop form" aria-hidden="true">
+              <b>Angket siswa</b>
+              <span class="tick">Saya punya teman dekat</span>
+              <span class="tick">Saya betah di sekolah</span>
+              <span class="tick">Tidak ada masalah</span>
+            </div>
+            <h3>Angket</h3>
+            <p>Hanya memotret satu waktu.</p>
+          </li>
+          <li>
+            <div class="prop chat" aria-hidden="true">
+              <span>Kamu kelihatan capek. Ada apa?</span>
+              <span>Enggak apa-apa, Bu.</span>
+            </div>
+            <h3>Konseling langsung</h3>
+            <p>Siswa sering menjawab seperlunya.</p>
+          </li>
+          <li>
+            <div class="prop memo" aria-hidden="true">
+              <span>Bu, akhir-akhir ini dia sering melamun di kelas. Tolong dicek, ya.</span>
+            </div>
+            <h3>Laporan orang lain</h3>
+            <p>Datang setelah perilaku berubah.</p>
+          </li>
+          <li class="ours">
+            <div class="prop pair" aria-hidden="true">
+              <span>Dinda</span>
+              <span>Aku susah tidur kalau besoknya ada ulangan.</span>
+            </div>
+            <h3>Piscall</h3>
+            <p>Siswa bercerita dengan kata-katanya sendiri, sambil bermain.</p>
+          </li>
+        </ul>
+      </div>
+    </div></section>
+
+    <section class="sheet" id="game"><div class="sheet-in arcade">
+      <div class="wrap">
+        <div class="head">
+          <h2>Main dulu, cerita kemudian</h2>
+          <p>Setiap game mengajak siswa terbuka dengan cara yang berbeda.</p>
+        </div>
+        <div class="games" data-deal>
+          <article class="game game-cards">
+            <div class="scene pair" aria-hidden="true">
+              <span>Dinda</span>
+              <span>Aku susah tidur kalau besoknya ada ulangan.</span>
+            </div>
+            <div class="game-text">
+              <h3>Game kartu</h3>
+              <p>Tulis cerita, acak kartunya, lalu bahas bersama.</p>
+              <strong>Sudah bisa dimainkan</strong>
+            </div>
+          </article>
+          <article class="game">
+            <img class="scene" src="app/kafe-cerita.webp" width="1600" height="900" loading="lazy" alt="Pemandangan 3D game Kafe Cerita: kafe kecil di pulau hijau dengan beberapa pelanggan yang menunggu di meja." />
+            <div class="game-text">
+              <h3>Kafe Cerita</h3>
+              <p>Jadi barista, seduh minuman, dan belajar mendengarkan.</p>
+              <strong>Sedang dikembangkan</strong>
+            </div>
+          </article>
+          <article class="game">
+            <img class="scene" src="app/the-journey.webp" width="1600" height="900" loading="lazy" alt="Pemandangan 3D game The Journey: halaman sekolah dengan taman bermain, taman bunga, dan pepohonan." />
+            <div class="game-text">
+              <h3>The Journey</h3>
+              <p>Jelajahi dunia 3D dan bantu teman lewat misi tanpa nama.</p>
+              <strong>Sedang dikembangkan</strong>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="sheet" id="sesi"><div class="sheet-in session">
+      <div class="wrap">
+      <div class="head">
+        <h2>Begini game kartunya dimainkan</h2>
+        <p>Gulir untuk menjalankan satu sesi.</p>
+      </div>
+      <div class="stage">
+        <div class="stage-table" data-deal>
+          <div class="deal" id="deal-table" data-step="1">
+            <div class="room"><span>Topik: Hal yang jarang kuceritakan</span><strong>Kode K7M2QX</strong></div>
+            <div class="rows" id="rows"></div>
+          </div>
+          <p class="sr-only" id="deal-status" aria-live="polite"></p>
+        </div>
+        <ol class="steps">
+          <li data-step="2">
+            <h3>Siswa masuk dengan kode dari guru</h3>
+            <p>Langsung dari browser, tanpa memasang aplikasi.</p>
+          </li>
+          <li data-step="3">
+            <h3>Setiap siswa menulis satu cerita</h3>
+            <p>Dengan bahasanya sendiri, senyamannya.</p>
+          </li>
+          <li data-step="4">
+            <h3>Kartu diacak, dan tidak ada yang menerima ceritanya sendiri</h3>
+            <p>Teman melihat ceritanya tanpa nama penulis.</p>
+            <button class="button" type="button" id="deal">Acak lagi</button>
+          </li>
+          <li data-step="5">
+            <h3>Guru tahu siapa yang perlu didekati</h3>
+            <p>Nama penulis hanya muncul di riwayat, tidak di layar siswa.</p>
+          </li>
+        </ol>
+      </div>
+      </div>
+    </div></section>
+
+    <section class="sheet" id="produk"><div class="sheet-in product">
+      <div class="wrap">
+        <div class="head">
+          <h2>Siswa bermain, guru memegang kendali</h2>
+          <p>Tampilan aplikasi saat ini, dengan data contoh.</p>
+        </div>
+        <div class="screens" data-deal>
+          <figure class="screen-main">
+            <img src="app/guru-pantau.webp" width="2560" height="1720" loading="lazy" alt="Halaman guru yang menampilkan tiga kelompok, giliran masing-masing, ketuanya, dan kartu yang sedang dibuka." />
+          </figure>
+          <figure class="screen-phone">
+            <img src="app/siswa-main.webp" width="780" height="2000" loading="lazy" alt="Halaman siswa di HP dengan kartu nama Dinda dan kartu cerita tentang susah tidur sebelum ulangan." />
+          </figure>
+        </div>
+        <div class="abilities" data-deal>
+          <div>
+            <div class="mini groups" aria-hidden="true"><span>Kelompok 1<i style="--n:2"></i></span><span>Kelompok 2<i style="--n:3"></i></span><span>Kelompok 3<i style="--n:1"></i></span></div>
+            <h3>Semua kelompok di satu layar</h3><p>Guru memantau semua permainan sekaligus.</p>
+          </div>
+          <div>
+            <div class="mini meets" aria-hidden="true"><span>Pertemuan 1<b>Dijeda di kartu 5</b></span><span>Pertemuan 2<b>Lanjut dari kartu 5</b></span></div>
+            <h3>Mulai, jeda, lanjutkan</h3><p>Bel berbunyi? Lanjutkan minggu depan.</p>
+          </div>
+          <div>
+            <div class="mini topics" aria-hidden="true"><span>Tekanan di sekolah</span><span>Pertemanan</span><span>Setelah lulus</span><span>Tulis topik sendiri</span></div>
+            <h3>Topik sesuai kelas</h3><p>Pilih yang tersedia atau tulis sendiri.</p>
+          </div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="sheet" id="perjalanan"><div class="sheet-in journey">
+      <div class="wrap">
+        <div class="head">
+          <h2>Sudah dimainkan di kelas sungguhan</h2>
+          <p>Menurut Guru BK, siswa yang biasanya diam terlihat lebih aktif saat bermain.</p>
+        </div>
+        <ol class="hand" data-deal>
+          <li class="play">
+            <time>September 2026</time>
+            <b>3</b>
+            <p>sekolah menilai prototipe</p>
+          </li>
+          <li class="play">
+            <time>Sejak Oktober 2026</time>
+            <b>185</b>
+            <p>siswa sudah memainkan Piscall</p>
+          </li>
+          <li class="play">
+            <time>November 2026</time>
+            <b>2</b>
+            <p>sekolah membahas kerja sama setelah demo</p>
+          </li>
+          <li class="play play-next">
+            <time>Berikutnya</time>
+            <b>1</b>
+            <p>sekolah berlangganan pertama</p>
+          </li>
+        </ol>
+      </div>
+    </div></section>
+
+    <section class="sheet" id="model"><div class="sheet-in model">
+      <div class="wrap">
+        <div class="head">
+          <h2>Dibayar sekolah, dipakai setiap kelas</h2>
+          <p>Dimulai dari SMP dan SMA di Bandung Raya.</p>
+        </div>
+        <div class="notes" data-deal>
+          <article class="note"><h3>Langganan</h3><p>Pendapatan utama, mengikuti jumlah siswa.</p></article>
+          <article class="note"><h3>Pelatihan</h3><p>Kelas untuk Guru BK, terpisah atau satu paket.</p></article>
+          <article class="note"><h3>Perluasan</h3><p>Dari demo di sekolah ke komunitas Guru BK.</p></article>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="sheet"><div class="sheet-in trust">
+      <div class="wrap trust-grid">
+        <div class="limits" data-deal>
+          <div class="limits-card">
+            <h2>Piscall membuka percakapan. Pendampingan tetap di tangan Guru BK.</h2>
+            <p>Piscall bukan alat diagnosis, dan tidak ada siswa yang dipaksa bercerita.</p>
+          </div>
+        </div>
+        <div class="faq">
+          <h2>Sebelum Anda mencoba</h2>
+          <details open><summary>Siapa saja yang bisa melihat cerita siswa?</summary><p>Teman melihat ceritanya tanpa nama penulis. Nama penulis bisa dilihat guru kelasnya, admin sekolah, dan pengelola Piscall.</p></details>
+          <details><summary>Bagaimana kalau ada cerita yang mengkhawatirkan?</summary><p>Guru BK melihat penulisnya di riwayat, lalu mendampingi secara pribadi. Piscall tidak mendeteksi bahaya secara otomatis.</p></details>
+          <details><summary>Sekolah kami melarang HP. Apakah masih bisa?</summary><p>Bisa. Guru mengisi dan memandu permainan dari satu perangkat.</p></details>
+          <details><summary>Berapa biayanya?</summary><p>Mengikuti jumlah siswa dan lama langganan. Hubungi kami untuk penawaran.</p></details>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="sheet sheet-last" id="kontak"><div class="sheet-in contact">
+      <div class="wrap contact-grid">
+        <h2>Buka kartu berikutnya bersama kami.</h2>
+        <div class="doors" data-deal>
+          <div>
+            <h3>Untuk sekolah</h3>
+            <p>Mainkan satu sesi bersama kami.</p>
+            <a class="button" data-message="Halo tim Piscall, saya ingin menjadwalkan demo di sekolah kami." href="#kontak">Jadwalkan demo</a>
+          </div>
+          <div>
+            <h3>Untuk investor dan mitra</h3>
+            <p>Lihat produk dan rencana kami.</p>
+            <a class="button button-line" data-message="Halo tim Piscall, saya ingin berdiskusi soal investasi atau kemitraan." href="#kontak">Atur pertemuan</a>
+          </div>
+        </div>
+        <p class="contact-note" id="contact-note" role="status"></p>
+      </div>
+    </div></section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>Piscall adalah produk PhyllioGo</span>
+        <a href="https://piscall.com/rules">Aturan main</a>
+        <a href="https://piscall.com/login">Masuk sebagai guru</a>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
